@@ -1,69 +1,63 @@
 @import "tailwindcss";
 
 @theme {
-  /* Paleta Noraver Garganta (Tecnoquimica) — unica fuente de color */
-  --color-bg: #001226;
-  --color-bg-dark: #001f3f;
-  --color-surface: #00284d;
-  --color-text: #ffffff;
-  --color-primary: #003d7a;
-  --color-secondary: #0066cc;
-  --color-accent: #00b8d9;
-  --color-highlight: #7fdbff;
-  --color-glow: #00e5ff;
-  --color-success: #00ffb2;
-  --color-brand-green: #8dc63f;
+  /*
+   * Paleta oficial Noraver Garganta (fondos de la carpeta de marca).
+   * Los nombres de variable se conservan para que todas las pantallas
+   * cambien desde aquí; los valores son los de la marca.
+   */
+  --color-teal: #0099a2; /* Fondo oscuro (teal Garganta) */
+  --color-onda: #1fa4a8; /* Ondas del fondo oscuro */
+  --color-claro: #dedddc; /* Fondo claro (gris Noraver) */
+  --color-ink: #1d1d1b; /* Negro del wordmark Noraver */
+  --color-brand-garganta: #009ba8; /* Aqua de «GARGANTA» en el logo */
 
-  --font-sans: var(--font-body), "Montserrat", ui-sans-serif, system-ui,
+  --color-bg: #0099a2;
+  --color-bg-dark: #0099a2;
+  --color-surface: #dedddc;
+  --color-text: #ffffff;
+  --color-primary: #0099a2;
+  --color-secondary: #1fa4a8;
+  --color-accent: #ffffff; /* Botones y énfasis */
+  --color-highlight: #dedddc;
+  --color-glow: #ffffff;
+  --color-success: #ffffff;
+
+  --font-sans: var(--font-body), "Neo Sans", ui-sans-serif, system-ui,
     sans-serif;
 }
 
-/*
- * Display corporativa: Archivo variable con eje de anchura condensado.
- * Alta, uppercase, line-height compacto — sensacion editorial/clinica.
- */
+/* Títulos y botones: Tondu (redonda y gruesa, un solo peso). */
 .font-display {
-  font-family: var(--font-display), "Archivo", ui-sans-serif, sans-serif;
-  font-stretch: 76%;
-  font-weight: 700;
+  font-family: var(--font-display), "Tondu", ui-rounded, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
   letter-spacing: 0.01em;
-  line-height: 0.85;
+  line-height: 0.95;
   text-transform: uppercase;
 }
 
-/* Wordmark de empaque: redondeada extra-bold (Baloo 2). */
-.font-brand {
-  font-family: var(--font-brand), "Baloo 2", ui-sans-serif, sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-/* Trazo manuscrito del sello tQ (Caveat). */
-.font-script {
-  font-family: var(--font-script), "Caveat", cursive;
-  font-weight: 700;
-}
-
-/* Numeros de instrumento: condensados + tabulares (no "tiemblan"). */
+/* Números de puntaje: Tondu con cifras de ancho fijo. */
 .font-score {
-  font-family: var(--font-display), "Archivo", ui-sans-serif, sans-serif;
-  font-stretch: 80%;
-  font-weight: 600;
+  font-family: var(--font-display), "Tondu", ui-rounded, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+}
+
+/* Leyendas legales y claim: Myriad Pro. */
+.font-legal {
+  font-family: var(--font-legal), "Myriad Pro", ui-sans-serif, sans-serif;
 }
 
 html,
 body {
   height: 100%;
   margin: 0;
-  /* Degradado vertical corporativo Noraver */
-  background: linear-gradient(
-    180deg,
-    var(--color-bg) 0%,
-    var(--color-bg-dark) 100%
-  );
-  background-attachment: fixed;
+  /* Fondo oscuro oficial: teal con ondas (1080×1920, vertical del tótem) */
+  background: var(--color-teal) url("/brand/fondo-oscuro.webp") center / cover
+    no-repeat fixed;
   color: var(--color-text);
   font-family: var(--font-sans);
   /* Kiosk: sin scroll, sin seleccion, sin menu de seleccion de texto */
@@ -74,15 +68,16 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Grano sutil sobre el degradado (acabado cinematografico). */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Tarjetas de marca: clara (gris) y oscura (teal con borde blanco). */
+.card-claro {
+  background: var(--color-claro);
+  color: var(--color-ink);
+}
+
+.card-oscuro {
+  background: var(--color-teal);
+  color: #ffffff;
+  border: 2px solid rgb(255 255 255 / 0.85);
 }
 
 /* Oculta el cursor en modo totem; en desarrollo se ve normal con :hover */

@@ -1,44 +1,45 @@
-import { BRAND } from "@/lib/brand";
+/* eslint-disable @next/next/no-img-element -- export estático: SVG servidos tal cual desde /public */
 
 interface NoraverLogoProps {
-  /** sm: barra de marca · md: heros · lg: idle/result · xl: hero del idle */
+  /** sm: barra de marca · md: preloader/resultado · lg: idle/claim · xl: reserva */
   size?: "sm" | "md" | "lg" | "xl";
-  /** Muestra el sello tQ junto al wordmark. */
+  /** Muestra el sello tQ de Tecnoquímicas junto al logo. */
   withSeal?: boolean;
   className?: string;
 }
 
+/*
+ * Arte oficial entregado por la marca (public/brand/). Sobre el fondo oscuro
+ * oficial (teal #0099A2 con ondas) se usa la versión blanca; la versión a
+ * color tiene el wordmark en negro (#1D1D1B) y solo sirve sobre el fondo
+ * claro (gris #DEDDDC).
+ * Proporciones: Noraver Garganta 2398×952 (≈2.52:1) · tQ 1200×1081.56.
+ */
+const LOGO_SRC = "/brand/noraver-garganta-blanco.svg";
+const TQ_SRC = "/brand/tq-blanco.svg";
+
 const SIZES = {
-  sm: { word: "text-xl", reg: "text-[0.5rem]", sub: "text-[0.52rem]", subTrack: "0.46em", seal: "text-2xl" },
-  md: { word: "text-4xl", reg: "text-[0.7rem]", sub: "text-[0.7rem]", subTrack: "0.5em", seal: "text-4xl" },
-  lg: { word: "text-6xl", reg: "text-xs", sub: "text-[0.95rem]", subTrack: "0.52em", seal: "text-5xl" },
-  xl: { word: "text-7xl", reg: "text-sm", sub: "text-[1.1rem]", subTrack: "0.55em", seal: "text-6xl" },
+  sm: { logo: "w-36", seal: "h-7" },
+  md: { logo: "w-64", seal: "h-12" },
+  lg: { logo: "w-[22rem]", seal: "h-16" },
+  xl: { logo: "w-[28rem]", seal: "h-20" },
 } as const;
 
-/** Trazo manuscrito tQ de Tecnoquimicas (fiel al logo corporativo). */
-export function TqMark({
-  className = "",
-  color = BRAND.colors.highlight,
-}: {
-  className?: string;
-  color?: string;
-}) {
+/** Sello tQ oficial de Tecnoquímicas (versión blanca). */
+export function TqMark({ className = "h-7" }: { className?: string }) {
   return (
-    <span
-      aria-label="Tecnoquímicas"
-      className={`font-script leading-none ${className}`}
-      style={{ color }}
-    >
-      tQ
-    </span>
+    <img
+      src={TQ_SRC}
+      alt="Tecnoquímicas"
+      width={1200}
+      height={1082}
+      draggable={false}
+      className={`w-auto select-none ${className}`}
+    />
   );
 }
 
-/**
- * Identidad real Noraver Garganta, fiel al empaque:
- * "Noraver(R)" en redondeada extra-bold blanca + "GARGANTA" en el verde
- * del paquete, con tracking amplio. Sello tQ manuscrito opcional.
- */
+/** Logo oficial Noraver® Garganta, con el sello tQ opcional. */
 export function NoraverLogo({
   size = "md",
   withSeal = false,
@@ -46,23 +47,16 @@ export function NoraverLogo({
 }: NoraverLogoProps) {
   const s = SIZES[size];
   return (
-    <div className={`flex items-center gap-4 ${className}`}>
+    <div className={`flex items-center gap-5 ${className}`}>
       {withSeal && <TqMark className={s.seal} />}
-      <div className="flex flex-col items-start leading-none">
-        <span className={`font-brand ${s.word} text-white`}>
-          Noraver
-          <span className={`${s.reg} align-super font-semibold`}>®</span>
-        </span>
-        <span
-          className={`${s.sub} mt-1 font-bold uppercase`}
-          style={{
-            color: BRAND.colors.green,
-            letterSpacing: s.subTrack,
-          }}
-        >
-          Garganta
-        </span>
-      </div>
+      <img
+        src={LOGO_SRC}
+        alt="Noraver Garganta"
+        width={2398}
+        height={952}
+        draggable={false}
+        className={`h-auto max-w-full select-none ${s.logo}`}
+      />
     </div>
   );
 }

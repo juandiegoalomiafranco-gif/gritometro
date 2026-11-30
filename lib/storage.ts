@@ -92,6 +92,28 @@ export function topToday(
     .slice(0, limit);
 }
 
+/**
+ * Borra del leaderboard las entradas de HOY (panel de staff) y devuelve
+ * cuántas borró. Las de días anteriores se conservan.
+ */
+export function clearTodayLeaderboard(): number {
+  if (!isBrowser()) return 0;
+  const today = new Date().toDateString();
+  const list = safeParse<ScoreEntry[]>(localStorage.getItem(LB_KEY), []);
+  const kept = list.filter(
+    (e) => new Date(e.timestamp).toDateString() !== today,
+  );
+  const removed = list.length - kept.length;
+  if (removed > 0) {
+    try {
+      localStorage.setItem(LB_KEY, JSON.stringify(kept));
+    } catch {
+      return 0;
+    }
+  }
+  return removed;
+}
+
 /** Guarda el resultado de la partida en curso (sessionStorage). */
 export function saveRun(run: RunResult): void {
   if (isBrowser()) sessionStorage.setItem(RUN_KEY, JSON.stringify(run));

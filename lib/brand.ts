@@ -1,26 +1,22 @@
 export const BRAND = {
   name: "Noraver Garganta",
-  maker: "Tecnoquímica",
+  maker: "Tecnoquímicas",
   tagline: "Grita todo lo que quieras",
   claim: "Grita todo lo que quieras, Noraver protege tu garganta.",
+  /** Paleta oficial Noraver Garganta (espejo de los tokens de app/globals.css). */
   colors: {
-    primary: "#003D7A", // Azul Noraver oscuro
-    secondary: "#0066CC", // Azul medio
-    accent: "#00B8D9", // Aguamarina (CTA)
-    highlight: "#7FDBFF", // Aqua claro
-    glow: "#00E5FF", // Cyan brillante para glow effects
+    teal: "#0099A2", // Fondo oscuro oficial
+    onda: "#1FA4A8", // Ondas del fondo oscuro
+    claro: "#DEDDDC", // Fondo claro (gris Noraver)
+    ink: "#1D1D1B", // Negro del wordmark Noraver
     white: "#FFFFFF",
-    bgLight: "#E6F4FA",
-    bgDark: "#001F3F", // Casi negro azulado
-    bgDeep: "#001226", // Fondo profundo
-    success: "#00FFB2", // Verde aqua para nivel maximo
-    green: "#8DC63F", // Verde "GARGANTA" del empaque
+    garganta: "#009BA8", // Aqua "GARGANTA" tomado del logo oficial
+    tq: "#00188A", // Azul del sello tQ oficial
   },
   fonts: {
-    display: "var(--font-display)", // Archivo condensada (corporativa)
-    body: "var(--font-body)", // Montserrat
-    brand: "var(--font-brand)", // Redondeada bold (wordmark Noraver)
-    script: "var(--font-script)", // Manuscrita (sello tQ)
+    display: "var(--font-display)", // Tondu (títulos, botones, puntajes)
+    body: "var(--font-body)", // Neo Sans (texto corrido)
+    legal: "var(--font-legal)", // Myriad Pro (claim y leyendas legales)
   },
 } as const;
 

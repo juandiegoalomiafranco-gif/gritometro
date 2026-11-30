@@ -3,11 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  getDifficulty,
-  getReadableColor,
-  type DiffLevel,
-} from "@/lib/difficulties";
+import { getDifficulty, type DiffLevel } from "@/lib/difficulties";
 import {
   addScore,
   loadRun,
@@ -58,35 +54,39 @@ export default function NamePage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
-        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.35em] text-white/45">
+        {/* Eyebrow sobre el teal: blanco casi sólido para leerse a 1 m */}
+        <span className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.3em] text-white/90">
           <DifficultyIcon
             difficultyId={difficulty.id}
-            className="h-4 w-4"
-            style={{ color: getReadableColor(difficulty.color) }}
+            className="h-5 w-5 text-white"
           />
-          Nivel <span style={{ color: level.color }}>{level.name}</span> ·{" "}
-          <span className="font-score text-sm text-white">{run.score}</span>
+          Nivel <span className="text-white">{level.name}</span> ·{" "}
+          <span className="font-score text-lg text-white">{run.score}</span>
         </span>
         <h1 className="font-display text-[clamp(2.2rem,5.5vw,4rem)] portrait:text-[clamp(2.6rem,7vmin,5.5rem)]">
           <SlideMask text="REGISTRA TU MARCA" delay={0.15} />
         </h1>
       </motion.div>
 
-      {/* Display del nombre (sobrio) */}
-      <div className="flex min-h-[4.2rem] w-full max-w-xl items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] px-6">
-        <span className="font-display text-3xl tracking-[0.08em] text-white md:text-4xl">
-          {name || <span className="normal-case text-white/25">Tu nombre</span>}
+      {/* Display del nombre: tarjeta clara de marca (gris, texto ink) */}
+      <div className="card-claro flex min-h-[5.5rem] w-full max-w-2xl items-center justify-center rounded-2xl px-6 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.3)]">
+        <span className="font-display text-4xl tracking-[0.06em] text-[var(--color-ink)] md:text-5xl">
+          {name || (
+            <span className="normal-case text-[var(--color-ink)]/60">
+              Tu nombre
+            </span>
+          )}
         </span>
         {name.length > 0 && (
           <motion.span
             aria-hidden
-            className="ml-1.5 inline-block h-8 w-0.5 bg-[var(--color-accent)]"
+            className="ml-2 inline-block h-10 w-1 rounded-full bg-[var(--color-teal)]"
             animate={{ opacity: [1, 0, 1] }}
             transition={{ duration: 1, repeat: Infinity }}
           />
         )}
       </div>
-      <span className="-mt-4 text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-white/35">
+      <span className="font-score -mt-4 text-sm uppercase tracking-[0.3em] text-white/90">
         {name.length}/{MAX_LEN}
       </span>
 
@@ -104,7 +104,7 @@ export default function NamePage() {
         type="button"
         onClick={handleSave}
         disabled={!canSave}
-        className="cursor-pointer rounded-full bg-[var(--color-accent)] px-12 py-4 font-display text-xl tracking-[0.06em] text-[var(--color-bg)] shadow-[0_0_36px_-8px_var(--color-glow)] transition-all duration-200 hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none md:text-2xl"
+        className="min-h-16 cursor-pointer rounded-full bg-white px-14 py-5 font-display text-2xl tracking-[0.06em] text-[var(--color-teal)] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] transition-[scale,opacity] duration-200 hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none md:text-3xl"
       >
         Guardar
       </button>

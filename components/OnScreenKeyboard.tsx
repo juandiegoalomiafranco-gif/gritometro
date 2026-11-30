@@ -18,8 +18,12 @@ interface OnScreenKeyboardProps {
 }
 
 /**
- * Teclado tactil en pantalla para totem, acabado fino/corporativo:
- * teclas hairline translucidas, feedback de pulsacion sobrio en aqua.
+ * Teclado tactil en pantalla para totem con la paleta Noraver Garganta:
+ * letras y numeros en tarjeta clara (gris #DEDDDC, texto ink, Tondu) y
+ * teclas especiales (espacio, borrar) en tarjeta oscura (teal con borde
+ * blanco). Altura minima de 64px por tecla para uso tactil a 1 m.
+ * El feedback de pulsacion solo anima scale/opacity (Tailwind 4 usa la
+ * propiedad CSS `scale`, no `transform`, en las utilidades scale-*).
  */
 export function OnScreenKeyboard({
   onKey,
@@ -28,12 +32,14 @@ export function OnScreenKeyboard({
   disabled = false,
 }: OnScreenKeyboardProps) {
   const keyClass =
-    "flex h-12 min-w-[2.6rem] flex-1 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-lg font-medium text-white/90 transition-all duration-150 hover:border-white/25 hover:bg-white/10 active:scale-95 active:border-[var(--color-accent)] active:bg-[var(--color-accent)]/20 disabled:opacity-40 md:h-14 md:text-xl";
+    "card-claro flex h-16 min-w-[2.6rem] flex-1 cursor-pointer items-center justify-center rounded-2xl font-display text-2xl text-[var(--color-ink)] shadow-[0_4px_12px_-6px_rgba(0,0,0,0.3)] transition-[scale,opacity] duration-150 hover:opacity-90 active:scale-95 active:opacity-75 disabled:opacity-40 md:h-[4.5rem] md:text-3xl";
+  const specialKeyClass =
+    "card-oscuro flex h-16 cursor-pointer items-center justify-center rounded-2xl text-white transition-[scale,opacity] duration-150 hover:opacity-90 active:opacity-75 disabled:opacity-40 md:h-[4.5rem]";
 
   return (
-    <div className="flex w-full max-w-2xl select-none flex-col gap-1.5">
+    <div className="flex w-full max-w-3xl select-none flex-col gap-2">
       {ROWS.map((row, i) => (
-        <div key={i} className="flex justify-center gap-1.5">
+        <div key={i} className="flex justify-center gap-2">
           {row.map((char) => (
             <button
               key={char}
@@ -50,7 +56,7 @@ export function OnScreenKeyboard({
           ))}
         </div>
       ))}
-      <div className="flex justify-center gap-1.5">
+      <div className="flex justify-center gap-2">
         <button
           type="button"
           disabled={disabled}
@@ -58,7 +64,7 @@ export function OnScreenKeyboard({
             sfxKey();
             onSpace();
           }}
-          className="flex h-12 flex-[4] cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-xs font-semibold uppercase tracking-[0.3em] text-white/70 transition-all duration-150 hover:border-white/25 hover:bg-white/10 active:scale-[0.98] disabled:opacity-40 md:h-14"
+          className={`${specialKeyClass} flex-[4] font-display text-xl tracking-[0.2em] active:scale-[0.98] md:text-2xl`}
         >
           Espacio
         </button>
@@ -70,9 +76,9 @@ export function OnScreenKeyboard({
             onBackspace();
           }}
           aria-label="Borrar último carácter"
-          className="flex h-12 flex-1 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-white/90 transition-all duration-150 hover:border-white/25 hover:bg-white/10 active:scale-95 active:border-[var(--color-accent)] active:bg-[var(--color-accent)]/20 disabled:opacity-40 md:h-14"
+          className={`${specialKeyClass} flex-1 active:scale-95`}
         >
-          <BackspaceIcon className="h-5 w-5" />
+          <BackspaceIcon className="h-7 w-7" />
         </button>
       </div>
     </div>

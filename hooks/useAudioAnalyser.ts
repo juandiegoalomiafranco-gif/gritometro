@@ -1,3 +1,4 @@
+/** @deprecated: reemplazado por lib/audio/engine.ts (F2). Ya no se usa en ningún lado. */
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";

@@ -3,8 +3,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
-/* Celebracion recolorizada a paleta Noraver (sin colores arcade). */
-const COLORS = ["#00B8D9", "#00E5FF", "#7FDBFF", "#00FFB2", "#0066CC", "#FFFFFF"];
+/* Celebración con la paleta oficial Noraver Garganta: blanco, gris claro, negro del wordmark y onda. */
+const COLORS = ["#FFFFFF", "#DEDDDC", "#1D1D1B", "#1FA4A8"];
 
 interface Piece {
   id: number;

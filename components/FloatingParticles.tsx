@@ -18,10 +18,10 @@ interface Particle {
   opacity: number;
 }
 
-/** Partículas que ascienden lentamente como ambiente del atractor idle. */
+/** Partículas blancas translúcidas que ascienden lentamente como ambiente del atractor idle. */
 export function FloatingParticles({
   count = 26,
-  color = "#7FDBFF",
+  color = "rgba(255,255,255,0.85)",
 }: FloatingParticlesProps) {
   const reduce = useReducedMotion();
   // Generadas solo en cliente tras montar para evitar mismatch de hidratación.
@@ -54,7 +54,6 @@ export function FloatingParticles({
             width: p.size,
             height: p.size,
             backgroundColor: color,
-            boxShadow: `0 0 ${p.size * 2}px ${color}`,
           }}
           initial={{ y: "110vh", opacity: 0 }}
           animate={{ y: "-10vh", x: p.drift, opacity: [0, p.opacity, p.opacity, 0] }}

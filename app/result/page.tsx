@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   getDifficulty,
-  getReadableColor,
   type DiffLevel,
   type Difficulty,
 } from "@/lib/difficulties";
@@ -42,19 +41,10 @@ export default function ResultPage() {
 
   const topLevel = difficulty.levels[difficulty.levels.length - 1];
   const isTop = level.id === topLevel.id;
-  const diffColor = getReadableColor(difficulty.color);
 
   return (
     <main className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden px-8 text-center">
-      {/* Halo del nivel (sutil, corporativo) */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `radial-gradient(circle at 50% 42%, ${level.color}22 0%, transparent 62%)`,
-        }}
-      />
-
+      {/* Sin halo: el fondo oficial (teal con ondas) viene del body. */}
       {isTop && <Confetti />}
 
       <div className="relative z-10 flex flex-col items-center gap-4">
@@ -66,31 +56,27 @@ export default function ResultPage() {
           <NoraverLogo size="md" />
         </motion.div>
 
-        {/* Badge de dificultad */}
+        {/* Badge de dificultad (tarjeta clara de marca) */}
         <motion.div
-          className="mt-2 flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-1.5"
+          className="card-claro mt-2 flex items-center gap-2 rounded-full px-5 py-2"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
         >
           <DifficultyIcon
             difficultyId={difficulty.id}
-            className="h-4 w-4"
-            style={{ color: diffColor }}
+            className="h-5 w-5 text-[var(--color-teal)]"
           />
-          <span
-            className="text-xs font-semibold uppercase tracking-[0.25em]"
-            style={{ color: diffColor }}
-          >
+          <span className="font-display text-base tracking-[0.12em] text-[var(--color-ink)]">
             {difficulty.name}
           </span>
-          <span className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-white/45">
+          <span className="font-score text-sm tracking-[0.1em] text-[var(--color-teal)]">
             ×{difficulty.scoreMultiplier}
           </span>
         </motion.div>
 
         <motion.span
-          className="text-[0.65rem] font-semibold uppercase tracking-[0.5em] text-white/45"
+          className="text-sm font-semibold uppercase tracking-[0.4em] text-white"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.18 }}
@@ -102,8 +88,7 @@ export default function ResultPage() {
 
         {/* Icono instrumental del nivel */}
         <motion.div
-          className="flex h-16 w-16 items-center justify-center rounded-full border"
-          style={{ borderColor: `${level.color}66`, color: level.color }}
+          className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/80 bg-white/10 text-white"
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 240, damping: 18, delay: 0.25 }}
@@ -112,10 +97,7 @@ export default function ResultPage() {
         </motion.div>
 
         {/* Nombre del nivel (revelado letra por letra) */}
-        <h1
-          className="font-display text-[clamp(3rem,11vw,8rem)] portrait:text-[clamp(3.5rem,14vmin,11rem)]"
-          style={{ color: level.color, textShadow: `0 0 40px ${level.color}55` }}
-        >
+        <h1 className="font-display text-[clamp(3rem,11vw,8rem)] text-white portrait:text-[clamp(3.5rem,14vmin,11rem)]">
           <WaveText text={level.name} delay={0.35} />
         </h1>
 
@@ -125,7 +107,7 @@ export default function ResultPage() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.7 }}
         >
-          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-white/45">
+          <span className="text-sm font-semibold uppercase tracking-[0.3em] text-white/90">
             Puntaje
           </span>
           <span className="font-score text-5xl text-white md:text-6xl portrait:text-7xl">
@@ -135,13 +117,13 @@ export default function ResultPage() {
 
         {/* Claim de marca */}
         <motion.div
-          className="mt-3 flex items-center gap-2 text-white/50"
+          className="mt-3 flex items-center gap-2 text-white/90"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.85 }}
         >
-          <ShieldIcon className="h-4 w-4 text-[var(--color-highlight)]" />
-          <span className="text-xs font-medium tracking-[0.14em]">
+          <ShieldIcon className="h-5 w-5 text-white" />
+          <span className="font-legal text-sm tracking-[0.1em]">
             {BRAND.claim}
           </span>
         </motion.div>
@@ -152,7 +134,7 @@ export default function ResultPage() {
             sfxTap();
             router.push("/name");
           }}
-          className="mt-8 cursor-pointer rounded-full bg-[var(--color-accent)] px-12 py-5 font-display text-xl tracking-[0.06em] text-[var(--color-bg)] shadow-[0_0_36px_-8px_var(--color-glow)] transition-transform duration-200 hover:scale-[1.03] active:scale-95 md:text-2xl"
+          className="mt-8 cursor-pointer rounded-full bg-white px-12 py-5 font-display text-xl tracking-[0.06em] text-[var(--color-teal)] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-95 md:text-2xl"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 1 }}

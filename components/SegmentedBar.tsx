@@ -15,6 +15,9 @@ interface SegmentedBarProps {
 /**
  * Barra de progreso segmentada estilo instrumento de medicion.
  * Usada en el preloader, el temporizador de captura y el sustain del juego.
+ * Sobre el teal de marca: segmentos apagados en blanco/20 y halo blanco suave
+ * en los encendidos (funciona tambien como contorno si el color es el negro
+ * del wordmark).
  */
 export function SegmentedBar({
   progress,
@@ -41,8 +44,8 @@ export function SegmentedBar({
             key={i}
             className="flex-1 rounded-[1px] transition-colors duration-150"
             style={{
-              backgroundColor: on ? color : "rgba(255,255,255,0.08)",
-              boxShadow: on ? `0 0 8px ${color}66` : "none",
+              backgroundColor: on ? color : "rgba(255,255,255,0.2)",
+              boxShadow: on ? "0 0 8px rgba(255,255,255,0.45)" : "none",
             }}
           />
         );

@@ -41,6 +41,9 @@ const PATH_LEN = Math.PI * 34; // arco de valor r=34
 /**
  * Dial de medicion estilo instrumento clinico: marcas graduadas,
  * arco de valor y aguja con fisica de spring.
+ * Paleta de marca: tarjeta teal plana con borde blanco, pista en blanco/20,
+ * aguja y cifras en blanco; el arco toma el color del nivel con un halo
+ * blanco que lo mantiene legible aunque sea el negro del wordmark.
  */
 export function Speedometer({ value, color }: SpeedometerProps) {
   const reduce = useReducedMotion();
@@ -49,7 +52,7 @@ export function Speedometer({ value, color }: SpeedometerProps) {
   const needleAngle = v * 1.8; // 0 -> izquierda, 100 -> derecha
 
   return (
-    <div className="relative flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] px-4 pb-3 pt-4 backdrop-blur-sm">
+    <div className="card-oscuro relative flex flex-col items-center rounded-2xl px-4 pb-3 pt-4">
       <svg viewBox="0 0 100 60" className="w-32 md:w-40">
         {/* Marcas graduadas */}
         {TICKS.map((t, i) => (
@@ -59,7 +62,7 @@ export function Speedometer({ value, color }: SpeedometerProps) {
             y1={t.y1}
             x2={t.x2}
             y2={t.y2}
-            stroke={t.major ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.18)"}
+            stroke={t.major ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.45)"}
             strokeWidth={t.major ? 1.4 : 0.8}
             strokeLinecap="round"
           />
@@ -68,7 +71,7 @@ export function Speedometer({ value, color }: SpeedometerProps) {
         <path
           d="M16,50 A34,34 0 0 1 84,50"
           fill="none"
-          stroke="rgba(255,255,255,0.1)"
+          stroke="rgba(255,255,255,0.2)"
           strokeWidth={5}
           strokeLinecap="round"
         />
@@ -80,7 +83,7 @@ export function Speedometer({ value, color }: SpeedometerProps) {
           strokeWidth={5}
           strokeLinecap="round"
           strokeDasharray={`${valueLen} ${PATH_LEN}`}
-          style={{ filter: `drop-shadow(0 0 3px ${color})` }}
+          style={{ filter: "drop-shadow(0 0 2px rgba(255,255,255,0.85))" }}
         />
         {/* Aguja con fisica de spring */}
         <motion.g
@@ -107,14 +110,14 @@ export function Speedometer({ value, color }: SpeedometerProps) {
       </svg>
 
       <div className="-mt-1 flex items-baseline gap-1">
-        <span className="font-score text-3xl leading-none md:text-4xl" style={{ color }}>
+        <span className="font-score text-3xl leading-none text-white md:text-4xl">
           {Math.round(v)}
         </span>
-        <span className="text-[0.55rem] font-semibold uppercase tracking-[0.25em] text-white/40">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/90">
           /100
         </span>
       </div>
-      <span className="mt-1 text-[0.5rem] font-semibold uppercase tracking-[0.35em] text-white/35">
+      <span className="mt-1 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.18em] text-white/90">
         Índice de grito
       </span>
     </div>

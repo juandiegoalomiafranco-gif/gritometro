@@ -9,14 +9,15 @@ const IDLE_MS = 30_000;
 
 /**
  * Auto-reset de kiosk: si no hay interacción durante IDLE_MS, navega al idle.
- * Inactivo en la propia pantalla idle ("/").
+ * Inactivo en la propia pantalla idle ("/") y en el panel de staff
+ * ("/staff"), donde el personal puede tardar en ajustar el micrófono.
  */
 export function useIdleReset(): void {
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (pathname === "/") return;
+    if (pathname === "/" || pathname.startsWith("/staff")) return;
 
     let timer: ReturnType<typeof setTimeout>;
     const schedule = (): void => {

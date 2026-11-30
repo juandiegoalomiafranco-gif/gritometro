@@ -17,7 +17,8 @@ function easeOutCubic(t: number): number {
 }
 
 /**
- * Preloader corporativo: contador 0 -> 100% con barra segmentada.
+ * Preloader corporativo: contador 0 -> 100% con barra segmentada, en blanco
+ * sobre el fondo oscuro oficial (teal con ondas).
  * El padre lo monta dentro de <AnimatePresence/> para el exit cinematografico
  * (desplazamiento vertical). Respeta prefers-reduced-motion.
  */
@@ -50,7 +51,7 @@ export function Preloader({ onComplete, durationMs = 1700 }: PreloaderProps) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[var(--color-bg)] px-10"
+      className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[var(--color-teal)] bg-[url(/brand/fondo-oscuro.webp)] bg-cover bg-center px-10"
       exit={{ y: "-100%" }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
@@ -58,19 +59,19 @@ export function Preloader({ onComplete, durationMs = 1700 }: PreloaderProps) {
         <NoraverLogo size="md" withSeal />
 
         <div className="flex w-full items-end justify-between">
-          <span className="text-[0.6rem] font-semibold uppercase tracking-[0.4em] text-white/40">
+          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-white">
             Calibrando experiencia
           </span>
-          <span className="font-score text-6xl leading-none text-[var(--color-accent)]">
+          <span className="font-score text-6xl leading-none text-white">
             {count}
-            <span className="text-2xl text-white/40">%</span>
+            <span className="text-2xl text-white/90">%</span>
           </span>
         </div>
 
         <SegmentedBar
           progress={count / 100}
           segments={28}
-          color="var(--color-accent)"
+          color="#FFFFFF"
         />
       </div>
     </motion.div>

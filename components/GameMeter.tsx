@@ -19,9 +19,26 @@ interface GameMeterProps {
   analyser?: AnalyserNode | null;
 }
 
-/** Ondas concentricas que emanan del centro, moduladas por el volumen. */
-function SoundWaves({ color, intense }: { color: string; intense: boolean }) {
+/**
+ * true si el color de nivel es oscuro (p. ej. el negro del wordmark #1D1D1B):
+ * en ese caso se le agrega contorno/halo blanco para que se lea sobre el teal.
+ * Solo presentacion: no interviene en la medicion.
+ */
+function isDarkColor(hex: string): boolean {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.35;
+}
+
+/** Ondas concentricas blancas que emanan del centro, moduladas por el volumen. */
+function SoundWaves({ intense }: { intense: boolean }) {
   const rings = intense ? [0, 0.35, 0.7] : [0, 0.6];
+  // Tamaño final fijo y crecimiento por escala (solo transform/opacity).
+  const size = intense ? 1300 : 900;
   return (
     <div
       aria-hidden
@@ -30,14 +47,14 @@ function SoundWaves({ color, intense }: { color: string; intense: boolean }) {
       {rings.map((delay) => (
         <motion.span
           key={delay}
-          className="absolute rounded-full border"
-          style={{ borderColor: `${color}66` }}
-          initial={{ width: 120, height: 120, opacity: 0.55 }}
-          animate={{
-            width: intense ? 1300 : 900,
-            height: intense ? 1300 : 900,
-            opacity: 0,
+          className="absolute rounded-full border-2 will-change-transform"
+          style={{
+            width: size,
+            height: size,
+            borderColor: "rgba(255,255,255,0.4)",
           }}
+          initial={{ scale: 120 / size, opacity: 0.55 }}
+          animate={{ scale: 1, opacity: 0 }}
           transition={{
             duration: intense ? 1.1 : 1.7,
             delay,
@@ -104,10 +121,16 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
   // Pulso de proximidad: late mas rapido cuanto mas cerca del umbral.
   const nearGoal = nextLevel !== null && remaining > 0 && remaining <= 8;
 
+  // Legibilidad sobre el teal: niveles oscuros llevan contorno blanco.
+  const levelIsDark = isDarkColor(level.color);
+  // Texto pequeño: blanco, salvo que el nivel sea el negro de marca.
+  const nextLevelText =
+    nextLevel && isDarkColor(nextLevel.color) ? nextLevel.color : "#FFFFFF";
+
   return (
     <div className="relative h-dvh w-full overflow-hidden">
       {/* Espectro de voz en vivo (el grito, visible) */}
-      <Waveform analyser={analyser} color={level.color} intensity={value} />
+      <Waveform analyser={analyser} color="#FFFFFF" intensity={value} />
 
       {/* Tinte vertical sutil segun nivel */}
       <motion.div
@@ -121,7 +144,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
 
       {/* Ondas reactivas (niveles altos) */}
       {!reduce && tier >= topTier - 1 && (
-        <SoundWaves color={level.color} intense={isTop} />
+        <SoundWaves intense={isTop} />
       )}
 
       {/* Pulso de luz al validar nivel */}
@@ -133,7 +156,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
             className="pointer-events-none absolute inset-0 z-40"
             style={{
               background:
-                "radial-gradient(circle at 50% 50%, rgba(0,229,255,0.32) 0%, transparent 70%)",
+                "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.3) 0%, transparent 70%)",
             }}
             initial={{ opacity: 0.85 }}
             animate={{ opacity: 0 }}
@@ -150,7 +173,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
 
       {/* Columna graduada (derecha): en vertical aprovecha todo el alto */}
       <div className="absolute right-8 top-1/2 z-20 h-[64dvh] w-10 -translate-y-1/2 md:w-14 portrait:h-[70dvh] portrait:w-16">
-        <div className="relative h-full w-full overflow-hidden rounded-lg border border-white/12 bg-white/[0.04]">
+        <div className="relative h-full w-full overflow-hidden rounded-lg border-2 border-white/60 bg-white/20">
           {/* Seccion validada (permanente) */}
           <motion.div
             className="absolute inset-x-0 bottom-0"
@@ -170,7 +193,10 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
             className="absolute inset-x-0 bottom-0"
             style={{
               backgroundColor: level.color,
-              boxShadow: `0 0 28px ${level.color}88`,
+              // Borde superior blanco + halo blanco suave: se lee aunque el
+              // nivel sea el negro del wordmark.
+              boxShadow:
+                "inset 0 3px 0 #FFFFFF, 0 0 24px rgba(255,255,255,0.45)",
             }}
             animate={{ height: `${value}%` }}
             transition={{ type: "spring", stiffness: 240, damping: 26 }}
@@ -181,7 +207,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
               <div
                 key={lvl.id}
                 aria-hidden
-                className="absolute inset-x-0 h-px bg-white/30"
+                className="absolute inset-x-0 h-px bg-white/60"
                 style={{ bottom: `${lvl.min}%` }}
               />
             ) : null,
@@ -204,7 +230,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
             />
           )}
         </div>
-        <span className="mt-2 block text-center text-[0.5rem] font-semibold uppercase tracking-[0.3em] text-white/35">
+        <span className="mt-2 block text-center text-xs font-semibold uppercase tracking-[0.15em] text-white/90">
           Escala
         </span>
       </div>
@@ -223,8 +249,14 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
         <AnimatePresence mode="wait">
           <motion.div
             key={level.id}
-            className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border md:h-24 md:w-24"
-            style={{ borderColor: `${level.color}66`, color: level.color }}
+            className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border-2 md:h-24 md:w-24"
+            style={{
+              borderColor: levelIsDark ? "#FFFFFF" : "rgba(255,255,255,0.8)",
+              backgroundColor: levelIsDark
+                ? "rgba(255,255,255,0.9)"
+                : "rgba(255,255,255,0.15)",
+              color: levelIsDark ? level.color : "#FFFFFF",
+            }}
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
@@ -235,7 +267,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
         </AnimatePresence>
 
         {/* Indice del nivel */}
-        <span className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.5em] text-white/40">
+        <span className="mb-3 text-sm font-semibold uppercase tracking-[0.4em] text-white/90">
           Nivel {levelIndex}
         </span>
 
@@ -251,7 +283,10 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
               className="font-display"
               style={{
                 color: level.color,
-                textShadow: `0 0 36px ${level.color}55`,
+                // Nivel oscuro: halo blanco que lo contornea; claro: sombra neutra.
+                textShadow: levelIsDark
+                  ? "0 0 3px #FFFFFF, 0 0 28px rgba(255,255,255,0.55)"
+                  : "0 6px 28px rgba(0,0,0,0.28)",
                 fontSize: "clamp(3.5rem, 16vmin, 12rem)",
               }}
               initial={
@@ -278,14 +313,11 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
 
         {/* Sostenido del grito (validacion) */}
         <div className="mt-9 w-full max-w-sm">
-          <div className="mb-2 flex items-center justify-between text-[0.6rem] font-semibold uppercase tracking-[0.3em]">
-            <span className="text-white/50">
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.25em]">
+            <span className="text-white/90">
               {validatedId >= reachedId ? "Nivel validado" : "Sostén el grito"}
             </span>
-            <span
-              className="flex items-center gap-1"
-              style={{ color: level.color }}
-            >
+            <span className="flex items-center gap-1 text-white">
               {validatedId >= reachedId ? (
                 <CheckIcon className="h-3.5 w-3.5" />
               ) : (
@@ -297,14 +329,14 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
             progress={validatedId >= reachedId ? 1 : sustainProgress}
             segments={22}
             color={level.color}
-            heightClass="h-1.5"
+            heightClass="h-2"
           />
         </div>
 
         {/* Objetivo siguiente */}
         {nextLevel && (
           <motion.p
-            className="mt-5 text-sm font-medium text-white/55 md:text-base"
+            className="mt-5 text-base font-medium text-white md:text-lg"
             animate={nearGoal && !reduce ? { opacity: [1, 0.55, 1] } : { opacity: 1 }}
             transition={
               nearGoal && !reduce
@@ -313,7 +345,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
             }
           >
             {nearGoal ? "¡Casi! Siguiente: " : "Siguiente: "}
-            <span className="font-semibold" style={{ color: nextLevel.color }}>
+            <span className="font-semibold" style={{ color: nextLevelText }}>
               {nextLevel.name}
             </span>{" "}
             · faltan{" "}

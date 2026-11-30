@@ -34,16 +34,16 @@ export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
     name: "FÁCIL",
     subtitle: "Para calentar",
     icon: "intensity-1",
-    color: "#00B8D9",
+    color: "#DEDDDC",
     description: "Ideal para niños y principiantes",
     scoreMultiplier: 1,
     sustainMs: 1000,
     calibrationMs: 1000,
     penalizeDips: false,
     levels: [
-      { id: 1, name: "Susurro", min: 0, max: 30, color: "#7FDBFF" },
-      { id: 2, name: "Voz", min: 30, max: 60, color: "#00B8D9" },
-      { id: 3, name: "¡GRITO!", min: 60, max: 100, color: "#00FFB2" },
+      { id: 1, name: "Susurro", min: 0, max: 30, color: "#FFFFFF" },
+      { id: 2, name: "Voz", min: 30, max: 60, color: "#FFFFFF" },
+      { id: 3, name: "¡GRITO!", min: 60, max: 100, color: "#1D1D1B" },
     ],
   },
   medium: {
@@ -51,17 +51,17 @@ export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
     name: "INTERMEDIO",
     subtitle: "El desafío real",
     icon: "intensity-2",
-    color: "#0066CC",
+    color: "#FFFFFF",
     description: "Para los que se animan",
     scoreMultiplier: 1.5,
     sustainMs: 2000,
     calibrationMs: 1500,
     penalizeDips: false,
     levels: [
-      { id: 1, name: "Susurro", min: 0, max: 40, color: "#7FDBFF" },
-      { id: 2, name: "Voz Normal", min: 40, max: 65, color: "#00B8D9" },
-      { id: 3, name: "Grito", min: 65, max: 85, color: "#00E5FF" },
-      { id: 4, name: "¡GRITO BRUTAL!", min: 85, max: 100, color: "#00FFB2" },
+      { id: 1, name: "Susurro", min: 0, max: 40, color: "#FFFFFF" },
+      { id: 2, name: "Voz Normal", min: 40, max: 65, color: "#FFFFFF" },
+      { id: 3, name: "Grito", min: 65, max: 85, color: "#FFFFFF" },
+      { id: 4, name: "¡GRITO BRUTAL!", min: 85, max: 100, color: "#1D1D1B" },
     ],
   },
   hard: {
@@ -69,18 +69,18 @@ export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
     name: "DIFÍCIL",
     subtitle: "Solo para leyendas",
     icon: "intensity-3",
-    color: "#001F3F",
+    color: "#1D1D1B",
     description: "Casi imposible. ¿Te atreves?",
     scoreMultiplier: 2,
     sustainMs: 3000,
     calibrationMs: 2000,
     penalizeDips: true,
     levels: [
-      { id: 1, name: "Susurro", min: 0, max: 50, color: "#7FDBFF" },
-      { id: 2, name: "Voz", min: 50, max: 75, color: "#00B8D9" },
-      { id: 3, name: "Grito Fuerte", min: 75, max: 92, color: "#00E5FF" },
+      { id: 1, name: "Susurro", min: 0, max: 50, color: "#FFFFFF" },
+      { id: 2, name: "Voz", min: 50, max: 75, color: "#FFFFFF" },
+      { id: 3, name: "Grito Fuerte", min: 75, max: 92, color: "#FFFFFF" },
       { id: 4, name: "¡BRUTAL!", min: 92, max: 98, color: "#FFFFFF" },
-      { id: 5, name: "¡LEGENDARIO!", min: 98, max: 100, color: "#00FFB2" },
+      { id: 5, name: "¡LEGENDARIO!", min: 98, max: 100, color: "#1D1D1B" },
     ],
   },
 };
@@ -129,11 +129,17 @@ export function getLevelForScale(diff: Difficulty, scaled: number): DiffLevel {
 }
 
 /**
- * Color legible sobre el fondo oscuro de marca: mapea los azules profundos
- * (usados como identidad de dificultad) a sus equivalentes aqua para texto.
+ * Color legible sobre el fondo teal de marca (#0099A2).
+ * La paleta de niveles y dificultades ya es legible sobre el teal:
+ * gris claro #DEDDDC, blanco #FFFFFF y el negro del wordmark #1D1D1B
+ * (4.9:1 con el teal), así que se devuelve tal cual. Cualquier color sin
+ * contraste suficiente que llegue aquí (p. ej. el aqua del logo #009BA8,
+ * casi igual al teal) se lleva a blanco.
  */
 export function getReadableColor(hex: string): string {
-  if (hex === "#001F3F") return "#7FDBFF";
-  if (hex === "#003D7A") return "#00B8D9";
+  const value = hex.toUpperCase();
+  if (value === "#009BA8" || value === "#0099A2" || value === "#1FA4A8") {
+    return "#FFFFFF";
+  }
   return hex;
 }

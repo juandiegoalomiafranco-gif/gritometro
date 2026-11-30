@@ -6,7 +6,7 @@ import { useReducedMotion } from "motion/react";
 interface WaveformProps {
   /** AnalyserNode activo del micrófono (solo lectura, no altera la medición). */
   analyser: AnalyserNode | null;
-  /** Color del nivel actual (hex). */
+  /** Color de las barras (en el juego: blanco sobre el teal de marca). */
   color: string;
   /** Intensidad 0..100 ya escalada por la dificultad (modula la altura). */
   intensity: number;
@@ -54,7 +54,13 @@ export function Waveform({ analyser, color, intensity }: WaveformProps) {
       const gap = width / BARS;
       const barW = Math.max(2 * dpr, gap * 0.42);
       // Usa el tercio bajo-medio del espectro (donde vive la voz).
-      const usable = Math.floor(bins.length * 0.5);
+      // El motor filtra la voz a 150 Hz–4 kHz: dibujar más arriba solo
+      // mostraría barras vacías. Se usan los bins hasta 4 kHz.
+      const nyquist = analyser.context.sampleRate / 2;
+      const usable = Math.max(
+        BARS,
+        Math.floor(bins.length * Math.min(1, 4000 / nyquist)),
+      );
       const boost = 0.35 + (intensityRef.current / 100) * 0.85;
 
       ctx.fillStyle = colorRef.current;
