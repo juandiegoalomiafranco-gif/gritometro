@@ -9,7 +9,6 @@
   --color-teal: #0099a2; /* Fondo oscuro (teal Garganta) */
   --color-onda: #1fa4a8; /* Ondas del fondo oscuro */
   --color-claro: #dedddc; /* Fondo claro (gris Noraver) */
-  --color-ink: #1d1d1b; /* Negro del wordmark Noraver */
   --color-brand-garganta: #009ba8; /* Aqua de «GARGANTA» en el logo */
 
   --color-bg: #0099a2;
@@ -55,9 +54,8 @@ html,
 body {
   height: 100%;
   margin: 0;
-  /* Fondo oscuro oficial: teal con ondas (1080×1920, vertical del tótem) */
-  background: var(--color-teal) url("/brand/fondo-oscuro.webp") center / cover
-    no-repeat fixed;
+  /* Teal liso: el fondo con ondas vive dentro del lienzo (components/stage/Stage). */
+  background: var(--color-teal);
   color: var(--color-text);
   font-family: var(--font-sans);
   /* Kiosk: sin scroll, sin seleccion, sin menu de seleccion de texto */
@@ -71,7 +69,7 @@ body {
 /* Tarjetas de marca: clara (gris) y oscura (teal con borde blanco). */
 .card-claro {
   background: var(--color-claro);
-  color: var(--color-ink);
+  color: var(--color-teal);
 }
 
 .card-oscuro {

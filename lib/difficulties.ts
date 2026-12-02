@@ -28,6 +28,15 @@ export interface Difficulty {
   levels: DiffLevel[];
 }
 
+/**
+ * Las tres dificultades duran lo mismo (pedido del cliente): misma
+ * calibración y mismo tiempo para validar un nivel. Lo único que cambia
+ * es lo difícil que es subir (curva) y el multiplicador del puntaje.
+ * Valores de «Intermedio».
+ */
+const SUSTAIN_MS = 2000;
+const CALIBRATION_MS = 1500;
+
 export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
   easy: {
     id: "easy",
@@ -37,13 +46,13 @@ export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
     color: "#DEDDDC",
     description: "Ideal para niños y principiantes",
     scoreMultiplier: 1,
-    sustainMs: 1000,
-    calibrationMs: 1000,
+    sustainMs: SUSTAIN_MS,
+    calibrationMs: CALIBRATION_MS,
     penalizeDips: false,
     levels: [
       { id: 1, name: "Susurro", min: 0, max: 30, color: "#FFFFFF" },
       { id: 2, name: "Voz", min: 30, max: 60, color: "#FFFFFF" },
-      { id: 3, name: "¡GRITO!", min: 60, max: 100, color: "#1D1D1B" },
+      { id: 3, name: "¡GRITO!", min: 60, max: 100, color: "#DEDDDC" },
     ],
   },
   medium: {
@@ -54,14 +63,14 @@ export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
     color: "#FFFFFF",
     description: "Para los que se animan",
     scoreMultiplier: 1.5,
-    sustainMs: 2000,
-    calibrationMs: 1500,
+    sustainMs: SUSTAIN_MS,
+    calibrationMs: CALIBRATION_MS,
     penalizeDips: false,
     levels: [
       { id: 1, name: "Susurro", min: 0, max: 40, color: "#FFFFFF" },
       { id: 2, name: "Voz Normal", min: 40, max: 65, color: "#FFFFFF" },
       { id: 3, name: "Grito", min: 65, max: 85, color: "#FFFFFF" },
-      { id: 4, name: "¡GRITO BRUTAL!", min: 85, max: 100, color: "#1D1D1B" },
+      { id: 4, name: "¡MEGAGRITO!", min: 85, max: 100, color: "#DEDDDC" },
     ],
   },
   hard: {
@@ -69,18 +78,18 @@ export const DIFFICULTIES: Record<DifficultyId, Difficulty> = {
     name: "DIFÍCIL",
     subtitle: "Solo para leyendas",
     icon: "intensity-3",
-    color: "#1D1D1B",
+    color: "#1FA4A8",
     description: "Casi imposible. ¿Te atreves?",
     scoreMultiplier: 2,
-    sustainMs: 3000,
-    calibrationMs: 2000,
+    sustainMs: SUSTAIN_MS,
+    calibrationMs: CALIBRATION_MS,
     penalizeDips: true,
     levels: [
       { id: 1, name: "Susurro", min: 0, max: 50, color: "#FFFFFF" },
       { id: 2, name: "Voz", min: 50, max: 75, color: "#FFFFFF" },
       { id: 3, name: "Grito Fuerte", min: 75, max: 92, color: "#FFFFFF" },
-      { id: 4, name: "¡BRUTAL!", min: 92, max: 98, color: "#FFFFFF" },
-      { id: 5, name: "¡LEGENDARIO!", min: 98, max: 100, color: "#1D1D1B" },
+      { id: 4, name: "¡MEGAGRITO!", min: 92, max: 98, color: "#FFFFFF" },
+      { id: 5, name: "¡LEGENDARIO!", min: 98, max: 100, color: "#DEDDDC" },
     ],
   },
 };
@@ -130,11 +139,10 @@ export function getLevelForScale(diff: Difficulty, scaled: number): DiffLevel {
 
 /**
  * Color legible sobre el fondo teal de marca (#0099A2).
- * La paleta de niveles y dificultades ya es legible sobre el teal:
- * gris claro #DEDDDC, blanco #FFFFFF y el negro del wordmark #1D1D1B
- * (4.9:1 con el teal), así que se devuelve tal cual. Cualquier color sin
- * contraste suficiente que llegue aquí (p. ej. el aqua del logo #009BA8,
- * casi igual al teal) se lleva a blanco.
+ * La paleta de niveles y dificultades usa solo colores de marca claros
+ * (gris Noraver #DEDDDC y blanco), que se devuelven tal cual. Los tonos
+ * casi iguales al fondo (teal, verde claro de las ondas o el aqua del logo
+ * #009BA8) no contrastan sobre el teal y se llevan a blanco.
  */
 export function getReadableColor(hex: string): string {
   const value = hex.toUpperCase();

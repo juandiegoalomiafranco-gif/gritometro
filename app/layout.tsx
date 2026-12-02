@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { BrandFrame } from "@/components/BrandFrame";
+import "./styles/mockup-base.css";
+import "./styles/mockup-screens.css";
+import { StageShell } from "@/components/stage/StageShell";
+import { CLASE_ENFASIS, SUPERFICIE, superficieVars } from "@/lib/brand";
+import { SincronizadorCrm } from "@/components/crm/SincronizadorCrm";
 
 /*
  * Tipografía oficial de la marca (carpeta GRITOMETRO NORAVER 2 / FONTS):
@@ -29,8 +33,8 @@ const myriad = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Gritómetro · Noraver Garganta",
-  description: "Grita todo lo que quieras. Noraver protege tu garganta.",
+  title: "Noraver Garganta",
+  description: "Juego de voz de Noraver Garganta para tótem.",
   // App de kiosco: no debe indexarse.
   robots: { index: false, follow: false },
 };
@@ -53,9 +57,16 @@ export default function RootLayout({
       lang="es"
       className={`${tondu.variable} ${neoSans.variable} ${myriad.variable}`}
     >
-      <body>
-        <BrandFrame />
-        {children}
+      {/* Opciones aprobadas en los mockups: palabra destacada en bloque
+          blanco y superficie clara elegida en lib/brand.ts (SUPERFICIE). */}
+      <body
+        className={CLASE_ENFASIS}
+        data-superficie={SUPERFICIE}
+        style={superficieVars() as React.CSSProperties}
+      >
+        {/* Envía al CRM (Supabase) las partidas que quedaron sin conexión. */}
+        <SincronizadorCrm />
+        <StageShell>{children}</StageShell>
       </body>
     </html>
   );

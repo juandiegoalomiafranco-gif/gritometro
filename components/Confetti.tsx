@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
 /* Celebración con la paleta oficial Noraver Garganta: blanco, gris claro, negro del wordmark y onda. */
-const COLORS = ["#FFFFFF", "#DEDDDC", "#1D1D1B", "#1FA4A8"];
+const COLORS = ["#FFFFFF", "#DEDDDC", "#FFFFFF", "#1FA4A8"];
 
 interface Piece {
   id: number;

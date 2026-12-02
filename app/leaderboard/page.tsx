@@ -1,22 +1,33 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getDifficulty, type DifficultyId } from "@/lib/difficulties";
 import {
   clearRun,
   getLastId,
+  getPosicion,
+  loadPartidaPendiente,
   requestFreshIntro,
   topToday,
   type ScoreEntry,
 } from "@/lib/storage";
+import { topDelDia } from "@/lib/crm/api";
+import type { TopRow } from "@/lib/crm/types";
 import { sfxTap } from "@/lib/sfx";
-import { SlideMask } from "@/components/TextFx";
-import { Eyebrow } from "@/components/Eyebrow";
-import { DifficultyIcon } from "@/components/icons";
+import { MockupVariant } from "@/components/screens/MockupVariant";
+import {
+  crearTablaLimpia,
+  type FilaTabla,
+} from "@/components/screens/variantes/ranking-tabla";
 
 type Tab = "all" | DifficultyId;
+type Fuente = "nube" | "local";
+
+interface Ranking {
+  filas: TopRow[];
+  fuente: Fuente;
+}
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "all", label: "Todos" },
@@ -25,22 +36,123 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "hard", label: "Difícil" },
 ];
 
+/** Filas que se piden al CRM (para ubicar al jugador si quedó del 6 al 10). */
+const LIMITE = 10;
+/** Si el CRM no responde en este tiempo, se usa el ranking local. */
+const ESPERA_MAX_MS = 2500;
+
+const DIFF_RANK: Record<DifficultyId, 1 | 2 | 3> = { easy: 1, medium: 2, hard: 3 };
+
+function nivelNombre(e: ScoreEntry): string {
+  const diff = getDifficulty(e.difficulty);
+  return (diff.levels.find((l) => l.id === e.level) ?? diff.levels[0]).name;
+}
+
+function aTopRow(e: ScoreEntry): TopRow {
+  return {
+    id: e.id,
+    nombre: e.name,
+    puntaje: e.score,
+    nivel: e.level,
+    nivel_nombre: nivelNombre(e),
+    dificultad: e.difficulty,
+    jugado_en: new Date(e.timestamp).toISOString(),
+  };
+}
+
+function rankingLocal(tab: Tab): TopRow[] {
+  return topToday(tab === "all" ? undefined : tab, LIMITE).map(aTopRow);
+}
+
+/**
+ * Si la partida recién guardada aún no aparece en la nube (quedó en la cola
+ * de envío), se mezcla la copia local para que el jugador se vea igual.
+ */
+function mezclarUltima(filas: TopRow[], tab: Tab, lastId: string | null): TopRow[] {
+  if (!lastId || filas.some((f) => f.id === lastId)) return filas;
+  const local = topToday(tab === "all" ? undefined : tab, 500).find(
+    (e) => e.id === lastId,
+  );
+  if (!local) return filas;
+  return [...filas, aTopRow(local)]
+    .sort((a, b) => b.puntaje - a.puntaje)
+    .slice(0, LIMITE);
+}
+
+async function cargarRanking(tab: Tab, lastId: string | null): Promise<Ranking> {
+  // Sin red no se espera a la nube: el ranking local sale de inmediato.
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return { filas: rankingLocal(tab), fuente: "local" };
+  }
+  let nube: TopRow[] | null = null;
+  try {
+    nube = await Promise.race([
+      topDelDia(tab === "all" ? undefined : tab, LIMITE, lastId),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), ESPERA_MAX_MS)),
+    ]);
+  } catch {
+    nube = null;
+  }
+  if (nube === null) return { filas: rankingLocal(tab), fuente: "local" };
+  return { filas: mezclarUltima(nube, tab, lastId), fuente: "nube" };
+}
+
+/** «JUAN DIEGO» → «Juan Diego» (como en el mockup, en Neo Sans). */
+function tituloNombre(n: string): string {
+  return n
+    .toLowerCase()
+    .replace(/(^|\s)(\p{L})/gu, (_m, sp: string, c: string) => sp + c.toUpperCase());
+}
+
+/** «¡MEGAGRITO!» → «¡Megagrito!», «Grito Fuerte» → «Grito fuerte». */
+function nivelLegible(n: string): string {
+  const t = n.toLowerCase();
+  const i = t.search(/\p{L}/u);
+  return i < 0 ? t : t.slice(0, i) + t[i].toUpperCase() + t.slice(i + 1);
+}
+
+const NOMBRE_DIF: Record<DifficultyId, string> = { easy: "Fácil", medium: "Intermedio", hard: "Difícil" };
+/** Filas de la tabla del mockup. */
+const FILAS_TABLA = 8;
+
 export default function LeaderboardPage() {
   const router = useRouter();
-  const [entries, setEntries] = useState<ScoreEntry[]>([]);
-  const [lastId, setLastId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("all");
+  const [cache, setCache] = useState<Partial<Record<Tab, Ranking>>>({});
+  const [lastId, setLastIdState] = useState<string | null>(null);
+  const [posicionDia, setPosicionDia] = useState<number | null>(null);
+  const [mia, setMia] = useState<TopRow | null>(null);
 
+  // Datos de la sesión del jugador (sin contacto).
   useEffect(() => {
-    setEntries(topToday(undefined, 200));
-    setLastId(getLastId());
+    const id = getLastId();
+    setLastIdState(id);
+    setPosicionDia(getPosicion(id));
+    const p = loadPartidaPendiente();
+    if (p && p.id === id) {
+      setMia({
+        id: p.id,
+        nombre: p.nombre,
+        puntaje: p.puntaje,
+        nivel: p.nivel,
+        nivel_nombre: p.nivel_nombre,
+        dificultad: p.dificultad,
+        jugado_en: p.jugado_en,
+      });
+    }
   }, []);
 
-  const visible = useMemo(() => {
-    const filtered =
-      tab === "all" ? entries : entries.filter((e) => e.difficulty === tab);
-    return [...filtered].sort((a, b) => b.score - a.score).slice(0, 10);
-  }, [entries, tab]);
+  // Carga el ranking de la pestaña (nube con respaldo local), con caché.
+  useEffect(() => {
+    if (cache[tab]) return;
+    let cancelado = false;
+    void cargarRanking(tab, getLastId()).then((r) => {
+      if (!cancelado) setCache((c) => ({ ...c, [tab]: r }));
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [tab, cache]);
 
   const handleReplay = (): void => {
     sfxTap();
@@ -50,124 +162,98 @@ export default function LeaderboardPage() {
     router.push("/");
   };
 
+  const ranking = cache[tab];
+  const filas = ranking?.filas ?? [];
+  // Puesto con empates (1, 1, 3…), igual que el puesto que calcula el CRM.
+  const puesto = (i: number): number =>
+    filas.findIndex((f) => f.puntaje === filas[i].puntaje) + 1;
+  const miIndex = lastId ? filas.findIndex((f) => f.id === lastId) : -1;
+
+  // Filas de la tabla: top 8; si el jugador quedó más abajo, ocupa la última fila con su puesto real.
+  const base = filas.slice(0, FILAS_TABLA).map((f, i) => ({ f, pos: puesto(i) }));
+  let propia: { f: TopRow; pos: number } | null = null;
+  if (miIndex >= FILAS_TABLA) propia = { f: filas[miIndex], pos: puesto(miIndex) };
+  else if (miIndex === -1 && tab === "all" && ranking?.fuente === "nube" && mia && posicionDia)
+    propia = { f: mia, pos: posicionDia };
+  if (propia) base.splice(FILAS_TABLA - 1, base.length, propia);
+
+  const n = filas.length;
+  const sub =
+    (n === 0
+      ? "Aún no hay jugadores hoy"
+      : n >= LIMITE
+        ? "Los mejores de hoy"
+        : `${n} ${n === 1 ? "jugador" : "jugadores"} hoy`) +
+    (ranking?.fuente === "local" ? " · sin conexión" : "");
+
+  const tabIndex = TABS.findIndex((t) => t.id === tab);
+  const datosKey = `${tab}|${ranking ? ranking.fuente : "cargando"}|${base.map((b) => b.f.id).join(",")}`;
+
   return (
-    <main className="relative flex h-dvh w-full flex-col items-center overflow-hidden px-6 py-14">
-      <Eyebrow label="Ranking" className="mb-2" />
-      <h1 className="font-display text-center text-[clamp(2.2rem,6vw,4.5rem)] portrait:text-[clamp(2.6rem,8vmin,6rem)]">
-        <span className="text-white">
-          <SlideMask text="TOP" delay={0.1} />
-        </span>{" "}
-        <span className="text-[var(--color-ink)]">
-          <SlideMask text="DEL DÍA" delay={0.22} />
-        </span>
-      </h1>
+    <RankingTabla
+      key={datosKey}
+      cargando={!ranking}
+      data={base.map(({ f, pos }) => ({
+        n: tituloNombre(f.nombre),
+        s: f.puntaje,
+        lv: nivelLegible(f.nivel_nombre),
+        d: NOMBRE_DIF[f.dificultad],
+        k: DIFF_RANK[f.dificultad],
+        me: f.id === lastId,
+        pos,
+      }))}
+      tab={tabIndex}
+      sub={sub}
+      onTab={(i) => {
+        sfxTap();
+        setTab(TABS[i].id);
+      }}
+      onReplay={handleReplay}
+    />
+  );
+}
 
-      {/* Tabs por dificultad: activa en blanco con texto teal, inactivas con borde blanco */}
-      <motion.div
-        className="mt-5 flex flex-wrap items-center justify-center gap-1.5"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.2 }}
-      >
-        {TABS.map((t) => {
-          const isActive = t.id === tab;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => {
-                sfxTap();
-                setTab(t.id);
-              }}
-              aria-pressed={isActive}
-              className={`cursor-pointer rounded-full border-2 px-5 py-2 text-sm font-semibold uppercase tracking-[0.16em] transition-colors duration-200 ${
-                isActive
-                  ? "border-white bg-white text-[var(--color-teal)]"
-                  : "border-white/80 bg-white/10 text-white"
-              }`}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </motion.div>
-
-      {/* Filas: tarjeta clara (gris) y la marca del jugador en tarjeta oscura */}
-      <div className="mt-7 flex w-full max-w-2xl flex-1 flex-col gap-2 overflow-hidden">
-        {visible.length === 0 && (
-          <p className="mt-16 text-center text-base text-white/90">
-            Aún no hay registros aquí. Sé la primera marca del día.
-          </p>
-        )}
-
-        {visible.map((entry, i) => {
-          const diff = getDifficulty(entry.difficulty);
-          const level =
-            diff.levels.find((l) => l.id === entry.level) ?? diff.levels[0];
-          const isNew = entry.id === lastId;
-          // El primer puesto (si no es la marca recién hecha) lleva aro blanco
-          // hacia dentro: el contenedor tiene overflow-hidden y recortaría un aro exterior.
-          const isTop = i === 0 && !isNew;
-          // Acento (posición, ícono, puntaje): teal sobre la tarjeta clara, blanco
-          // sobre la oscura. El texto pequeño (nivel) va en ink: teal sobre gris es ~2.5:1.
-          const accent = isNew ? "text-white" : "text-[var(--color-teal)]";
-          return (
-            <motion.div
-              key={entry.id}
-              className={`flex shrink-0 items-center gap-4 rounded-2xl px-4 py-2.5 ${
-                isNew ? "card-oscuro" : "card-claro"
-              } ${isTop ? "ring-4 ring-inset ring-white" : ""}`}
-              initial={{ opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: 0.3 + i * 0.05 }}
-            >
-              <span className={`font-score w-10 shrink-0 text-2xl ${accent}`}>
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <DifficultyIcon
-                difficultyId={entry.difficulty}
-                className={`h-5 w-5 shrink-0 ${accent}`}
-                aria-label={diff.name}
-              />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span
-                  className={`truncate font-display text-xl md:text-2xl ${
-                    isNew ? "text-white" : "text-[var(--color-ink)]"
-                  }`}
-                >
-                  {entry.name}
-                  {isNew && (
-                    <span className="ml-2 inline-block rounded-full bg-white px-2.5 py-0.5 align-middle font-sans text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-teal)]">
-                      Tu marca
-                    </span>
-                  )}
-                </span>
-                <span
-                  className={`text-xs font-semibold uppercase tracking-[0.2em] ${
-                    isNew ? "text-white" : "text-[var(--color-ink)]"
-                  }`}
-                >
-                  {level.name}
-                </span>
-              </div>
-              <span className={`font-score text-3xl ${accent}`}>
-                {entry.score}
-              </span>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      <motion.button
-        type="button"
-        onClick={handleReplay}
-        className="mt-6 cursor-pointer rounded-full bg-white px-12 py-4 font-display text-xl tracking-[0.06em] text-[var(--color-teal)] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-95 md:text-2xl"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.45 }}
-      >
-        Jugar de nuevo
-      </motion.button>
-    </main>
+/**
+ * Ranking · COPIA LITERAL del mockup aprobado «Tabla limpia»
+ * (components/screens/variantes/ranking-tabla.js) con los datos reales.
+ */
+function RankingTabla({
+  cargando,
+  data,
+  tab,
+  sub,
+  onTab,
+  onReplay,
+}: {
+  cargando: boolean;
+  data: FilaTabla[];
+  tab: number;
+  sub: string;
+  onTab: (i: number) => void;
+  onReplay: () => void;
+}) {
+  const variante = useMemo(
+    () => crearTablaLimpia({ DATA: data, TAB: tab, SUB: cargando ? "Cargando…" : sub }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  const onTabRef = useRef(onTab);
+  onTabRef.current = onTab;
+  const onReplayRef = useRef(onReplay);
+  onReplayRef.current = onReplay;
+  return (
+    <section className="screen" id="s-ranking">
+      <MockupVariant
+        pantalla="ranking"
+        variante={variante}
+        onMount={(root) => {
+          root.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => {
+            b.style.cursor = "pointer";
+            b.addEventListener("click", () => onTabRef.current(Number(b.dataset.tab)));
+          });
+          root.querySelector(".cta")?.addEventListener("click", () => onReplayRef.current());
+        }}
+      />
+    </section>
   );
 }

@@ -1,4 +1,5 @@
 import type { DifficultyId } from "@/lib/difficulties";
+import type { PartidaPayload } from "@/lib/crm/types";
 
 export interface ScoreEntry {
   id: string;
@@ -21,13 +22,28 @@ export interface RunResult {
   score: number;
   level: number;
   difficulty: DifficultyId;
+  /** Pico 0..100 antes de la penalización por caídas (para el CRM). */
+  pico?: number;
+  /** Duración de la captura en ms (para el CRM). */
+  duracionMs?: number;
 }
+
+/**
+ * Partida lista para enviar al CRM, sin datos de contacto: se arma en /name
+ * y se envía en /contact (con o sin contacto). Vive en sessionStorage; el
+ * celular y el correo nunca se guardan aquí.
+ */
+export type PartidaPendiente = Omit<PartidaPayload, "contacto">;
 
 const LB_KEY = "gritometro:leaderboard";
 const PRELOAD_KEY = "gritometro:preloaded";
 const RUN_KEY = "gritometro:run";
 const DIFF_KEY = "gritometro:difficulty";
 const LAST_ID_KEY = "gritometro:lastId";
+const PARTIDA_KEY = "gritometro:partida";
+const POSICION_KEY = "gritometro:posicion";
+/** Días que se conservan en el ranking local. */
+const LB_RETENCION_MS = 7 * 24 * 60 * 60 * 1000;
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
@@ -54,15 +70,19 @@ export function loadLeaderboard(): ScoreEntry[] {
   return [...list].sort((a, b) => b.score - a.score);
 }
 
-/** Agrega un score y devuelve la entrada creada. */
+/**
+ * Agrega un score y devuelve la entrada creada. `id` permite usar el mismo
+ * id de la partida en el CRM (así se resalta la fila correcta en el ranking).
+ */
 export function addScore(
   name: string,
   score: number,
   level: number,
   difficulty: DifficultyId,
+  id: string = makeId(),
 ): ScoreEntry {
   const entry: ScoreEntry = {
-    id: makeId(),
+    id,
     name: name.trim().slice(0, 12) || "ANÓNIMO",
     score,
     level,
@@ -70,9 +90,19 @@ export function addScore(
     timestamp: Date.now(),
   };
   if (isBrowser()) {
-    const list = safeParse<ScoreEntry[]>(localStorage.getItem(LB_KEY), []);
-    list.push(entry);
-    localStorage.setItem(LB_KEY, JSON.stringify(list));
+    try {
+      // Se podan los días viejos: el ranking local solo muestra hoy y así
+      // localStorage no crece sin límite en eventos de varios días.
+      const limite = Date.now() - LB_RETENCION_MS;
+      const list = safeParse<ScoreEntry[]>(localStorage.getItem(LB_KEY), []).filter(
+        (e) => typeof e?.timestamp === "number" && e.timestamp >= limite,
+      );
+      list.push(entry);
+      localStorage.setItem(LB_KEY, JSON.stringify(list));
+    } catch {
+      // Almacenamiento lleno o bloqueado: se sigue sin ranking local (la
+      // partida igual va al CRM).
+    }
   }
   return entry;
 }
@@ -128,7 +158,56 @@ export function clearRun(): void {
   if (isBrowser()) {
     sessionStorage.removeItem(RUN_KEY);
     sessionStorage.removeItem(LAST_ID_KEY);
+    sessionStorage.removeItem(PARTIDA_KEY);
+    sessionStorage.removeItem(POSICION_KEY);
   }
+}
+
+/* --- Partida para el CRM (entre /name y /contact) -------------------- */
+
+export function savePartidaPendiente(p: PartidaPendiente): void {
+  if (isBrowser()) sessionStorage.setItem(PARTIDA_KEY, JSON.stringify(p));
+}
+
+export function loadPartidaPendiente(): PartidaPendiente | null {
+  if (!isBrowser()) return null;
+  return safeParse<PartidaPendiente | null>(
+    sessionStorage.getItem(PARTIDA_KEY),
+    null,
+  );
+}
+
+export function clearPartidaPendiente(): void {
+  if (isBrowser()) sessionStorage.removeItem(PARTIDA_KEY);
+}
+
+/**
+ * Puesto del día que devolvió el CRM al registrar la partida (todas las
+ * dificultades). Se guarda junto al id de la partida para no mostrarle a un
+ * jugador el puesto del anterior.
+ */
+export function setPosicion(id: string, posicion: number): void {
+  if (!isBrowser()) return;
+  try {
+    sessionStorage.setItem(POSICION_KEY, JSON.stringify({ id, posicion }));
+  } catch {
+    /* sin almacenamiento: no se muestra el puesto */
+  }
+}
+
+export function getPosicion(id: string | null): number | null {
+  if (!isBrowser() || !id) return null;
+  const v = safeParse<{ id?: unknown; posicion?: unknown } | null>(
+    sessionStorage.getItem(POSICION_KEY),
+    null,
+  );
+  if (!v || v.id !== id) return null;
+  const n = Number(v.posicion);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+export function clearPosicion(): void {
+  if (isBrowser()) sessionStorage.removeItem(POSICION_KEY);
 }
 
 /** Dificultad elegida para la partida en curso. */

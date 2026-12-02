@@ -7,9 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test \"lib/audio/**/*.test.ts\""
+    "test": "node --test \"lib/audio/**/*.test.ts\" \"lib/crm/**/*.test.ts\""
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "motion": "^11.11.17",
     "next": "^15.5.28",
     "react": "^19.0.9",

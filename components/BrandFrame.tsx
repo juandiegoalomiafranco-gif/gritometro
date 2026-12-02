@@ -1,5 +1,17 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { NoraverLogo, TqMark } from "@/components/NoraverLogo";
+
+/** Rutas de gestión donde el marco taparía el contenido (tablero, panel). */
+const RUTAS_SIN_MARCO = ["/crm", "/staff"];
+
+function sinMarco(pathname: string): boolean {
+  return RUTAS_SIN_MARCO.some(
+    (r) => pathname === r || pathname.startsWith(`${r}/`),
+  );
+}
 
 /**
  * Marco de marca global no invasivo (pointer-events-none) sobre el fondo
@@ -9,8 +21,12 @@ import { NoraverLogo, TqMark } from "@/components/NoraverLogo";
  *   Tecnoquímicas en blanco.
  * Todo el texto va en blanco sólido o /90: el teal es de contraste medio
  * y el tótem se lee a ~1 m.
+ * No se pinta en /crm ni en /staff, que tienen su propio encabezado.
  */
 export function BrandFrame() {
+  const pathname = usePathname() ?? "/";
+  if (sinMarco(pathname)) return null;
+
   return (
     <div
       aria-hidden
@@ -19,7 +35,7 @@ export function BrandFrame() {
       {/* Barra de marca superior */}
       <div className="absolute inset-x-0 top-0 flex items-center justify-between px-6 py-4 portrait:px-8 portrait:py-6">
         <NoraverLogo size="sm" />
-        <span className="text-xs font-semibold uppercase tracking-[0.4em] text-white/90">
+        <span className="text-xs uppercase tracking-[0.4em] text-white/90">
           Gritómetro
         </span>
       </div>

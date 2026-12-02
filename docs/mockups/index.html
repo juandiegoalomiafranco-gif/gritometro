@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gritómetro · Mockups para feedback</title>
+<style>
+  /* Solo las fuentes de la marca (carpeta GRITOMETRO NORAVER 2 / FONTS) */
+  @font-face { font-family: "Tondu"; src: url("assets/tondu.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Neo Sans"; src: url("assets/neo-sans.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Myriad Pro"; src: url("assets/myriad-pro.woff2") format("woff2"); font-display: block; }
+
+  :root {
+    /* Paleta Noraver Garganta. Sin negro. */
+    --teal: #0099A2;
+    --onda: #1FA4A8;
+    --claro: #DEDDDC;
+    --blanco: #FFFFFF;
+    --card-claro: #FFFFFF;
+    /* Contrato para todas las pantallas y variantes (parts/*.js):
+       --superficie: fondo de tarjetas/botones claros (blanco, gris Noraver o verde claro #1FA4A8)
+       --superficie-texto: color del texto sobre esa superficie (teal sobre blanco/gris, blanco sobre verde)
+       --acento: verde claro de las ondas, para detalles */
+    --superficie: #FFFFFF;
+    --superficie-texto: #0099A2;
+    --acento: #1FA4A8;
+    --sombra: rgba(0, 92, 98, .28); /* sombra derivada del teal, no negra */
+  }
+  * { box-sizing: border-box; font-synthesis: none; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Neo Sans", sans-serif; font-weight: 400;
+    background: #EEEDEB; color: #2f4a4c; display: flex; overflow: hidden;
+  }
+
+  /* ---------- Barra lateral (herramienta, no es parte del diseño) ---------- */
+  aside {
+    width: 300px; flex: none; height: 100%; overflow-y: auto; padding: 22px 18px 40px;
+    background: #F7F6F4; border-right: 1px solid #dcdad6;
+  }
+  aside h1 { font-family: "Tondu"; font-weight: 400; color: var(--teal); font-size: 26px; margin: 0 0 4px; }
+  aside .sub { font-size: 13px; color: #6a7d7e; margin: 0 0 18px; line-height: 1.4; }
+  aside h2 { font-family: "Tondu"; font-weight: 400; font-size: 13px; letter-spacing: .12em; color: #6a7d7e; margin: 22px 0 8px; }
+  .nav button {
+    display: flex; gap: 10px; align-items: center; width: 100%; text-align: left;
+    border: 0; background: transparent; padding: 9px 10px; border-radius: 10px;
+    font: 15px "Neo Sans"; color: #2f4a4c; cursor: pointer;
+  }
+  .nav button span { font-family: "Tondu"; color: var(--teal); width: 26px; }
+  .nav button.on { background: var(--teal); color: #fff; }
+  .nav button.on span { color: #fff; }
+  .nav button .dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #E2463A; display: none; }
+  .nav button.has-ink .dot { display: block; }
+  .opt { margin-bottom: 12px; }
+  .opt label { display: block; font-size: 13px; margin-bottom: 6px; color: #2f4a4c; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button {
+    border: 1.5px solid #c9d6d6; background: #fff; color: #2f4a4c; border-radius: 999px;
+    padding: 6px 12px; font: 13px "Neo Sans"; cursor: pointer;
+  }
+  .seg button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .hint { font-size: 12px; color: #7d8d8e; line-height: 1.45; }
+
+  /* ---------- Área central ---------- */
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .toolbar {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px; flex-wrap: wrap;
+    background: #F7F6F4; border-bottom: 1px solid #dcdad6;
+  }
+  .toolbar .grp { display: flex; gap: 6px; align-items: center; padding-right: 10px; border-right: 1px solid #dcdad6; }
+  .toolbar .grp:last-child { border-right: 0; }
+  .tbtn {
+    border: 1.5px solid #c9d6d6; background: #fff; border-radius: 10px; padding: 7px 12px;
+    font: 14px "Neo Sans"; color: #2f4a4c; cursor: pointer;
+  }
+  .tbtn.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .sw { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #c9d6d6; cursor: pointer; }
+  .sw.on { box-shadow: 0 0 0 3px var(--teal); }
+  .work { flex: 1; display: flex; min-height: 0; }
+  .stagewrap { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; position: relative; }
+  .notes { width: 280px; flex: none; padding: 16px; border-left: 1px solid #dcdad6; background: #F7F6F4; display: flex; flex-direction: column; gap: 10px; }
+  .notes h3 { font-family: "Tondu"; font-weight: 400; color: var(--teal); margin: 0; font-size: 18px; }
+  .notes textarea { flex: 1; resize: none; border: 1.5px solid #c9d6d6; border-radius: 12px; padding: 12px; font: 15px/1.45 "Neo Sans"; color: #2f4a4c; }
+  .notes .saved { font-size: 12px; color: #7d8d8e; }
+  .what { font-size: 13px; line-height: 1.5; color: #4f6566; background: #fff; border-radius: 12px; padding: 12px; border: 1px solid #e3e1dd; }
+  .what b { font-weight: 400; color: var(--teal); }
+  #notesBtn { display: none; }
+  #variantGrp { display: none; }
+  #variantGrp.has { display: flex; }
+  .variant-root { position: absolute; inset: 0; }
+  .screen.has-variant > :not(.variant-root):not(.tq) { display: none !important; }
+  body.solo aside, body.solo .toolbar, body.solo .notes { display: none !important; }
+  body.solo { background: #0099A2; }
+  body.solo .stagewrap { align-items: flex-start; justify-content: flex-start; }
+  body.solo .frame { transform: none !important; margin: 0 !important; border-radius: 0; box-shadow: none; }
+  @media (max-width: 1250px) {
+    aside { width: 230px; padding: 16px 12px 40px; }
+    .toolbar { gap: 6px; padding: 8px 10px; }
+    .toolbar .grp { padding-right: 6px; }
+    .tbtn { padding: 6px 9px; font-size: 13px; }
+    #notesBtn { display: inline-block; }
+    .work { position: relative; }
+    .notes { position: absolute; right: 0; top: 0; bottom: 0; z-index: 30; box-shadow: -10px 0 30px rgba(0,92,98,.18); display: none; }
+    body.notes-open .notes { display: flex; }
+  }
+
+  /* ---------- Escenario 1080×1920 (tótem vertical) ---------- */
+  .frame { position: relative; width: 1080px; height: 1920px; transform-origin: center center; flex: none; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 92, 98, .25); }
+  .stage {
+    position: absolute; inset: 0; overflow: hidden; color: #fff;
+    background: var(--teal) url("assets/fondo.webp") center / cover no-repeat;
+  }
+  canvas.ink { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 20; touch-action: none; }
+  body.mode-use canvas.ink { pointer-events: none; }
+  body.mode-draw canvas.ink { cursor: crosshair; }
+
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: block; }
+  .doc.on { display: block; }
+
+  /* Tipos de marca */
+  .tondu { font-family: "Tondu"; font-weight: 400; text-transform: uppercase; line-height: .92; letter-spacing: .005em; }
+  .neo { font-family: "Neo Sans"; font-weight: 400; }
+
+  .tq { position: absolute; left: 64px; top: 60px; height: 92px; }
+
+  /* Énfasis sin negro */
+  .em { display: inline-block; }
+  body.em-gris .em { color: var(--claro); }
+  body.em-bloque .em { color: var(--teal); background: #fff; padding: .06em .16em .02em; border-radius: .14em; }
+  body.em-bloque .em.sm { padding: .08em .2em .04em; }
+
+  /* ===== Sistema de proporciones (tótem 1080×1920) =====
+     Márgenes laterales 96 · ritmo vertical en múltiplos de 8.
+     Títulos 104–120 · héroe 160 · eyebrow 34 (tracking .2em) · texto 40 · mínimo 28.
+     Botón 132 de alto · tarjetas radio 32, padding 40–48, separación 24–32. */
+  .screen > .eyebrow { font: 400 34px "Tondu"; letter-spacing: .2em; text-transform: uppercase; color: #fff; }
+
+  /* Botones */
+  .cta {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    background: #fff; color: var(--teal); border: 0; border-radius: 999px;
+    font: 400 46px "Tondu"; text-transform: uppercase; letter-spacing: .04em;
+    height: 132px; padding: 8px 76px 0; white-space: nowrap; cursor: pointer;
+    box-shadow: 0 10px 0 var(--sombra);
+  }
+  .cta.ghost { background: transparent; color: #fff; border: 4px solid #fff; box-shadow: none; height: 112px; font-size: 38px; padding: 6px 64px 0; }
+  .pulse { animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.035); } }
+
+  /* Chip de dificultad (juego y resultado), en verde claro */
+  #s-juego > .chip, #s-resultado > .chip { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); font: 400 32px "Tondu"; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap;
+    background: var(--acento); border: 3px solid rgba(255,255,255,.85); border-radius: 999px; padding: 16px 32px 10px 38px; box-shadow: 0 6px 0 rgba(0,92,98,.22); }
+
+  /* Tarjetas */
+  .card { border-radius: 32px; }
+  .card.claro { background: var(--superficie); color: var(--superficie-texto); box-shadow: 0 12px 32px rgba(0, 92, 98, .16); }
+  .card.oscuro { background: rgba(0, 153, 162, .92); color: #fff; border: 4px solid #fff; }
+  /* Verde claro sobre el teal: necesita definición (borde blanco fino + sombra teal) */
+  body[data-superficie="verde"] .card.claro { box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 12px 32px rgba(0, 92, 98, .25); }
+
+  /* ---------- Pantalla 1: Inicio ---------- */
+  #s-inicio .logo { position: absolute; left: 50%; top: 392px; width: 600px; transform: translateX(-50%); }
+  #s-inicio h2 { position: absolute; left: 0; right: 0; top: 744px; margin: 0; text-align: center; font-size: 160px; }
+  #s-inicio h2 .l2 { margin-top: 16px; }
+  #s-inicio .sub { position: absolute; left: 96px; right: 96px; top: 1144px; text-align: center; font-size: 40px; line-height: 1.35; margin: 0; }
+  #s-inicio .cta { top: 1472px; }
+
+  /* ---------- Pantalla 2: Cómo funciona ---------- */
+  #s-como .logo { position: absolute; left: 50%; top: 224px; width: 480px; transform: translateX(-50%); }
+  #s-como h2 { position: absolute; left: 0; right: 0; top: 480px; text-align: center; font-size: 104px; margin: 0; white-space: nowrap; }
+  #s-como .steps { position: absolute; left: 96px; right: 96px; top: 664px; display: flex; flex-direction: column; gap: 32px; }
+  #s-como .step { display: flex; gap: 40px; align-items: center; padding: 40px 48px; min-height: 232px; }
+  #s-como .num { font: 400 96px "Tondu"; line-height: .8; width: 120px; flex: none; padding-top: 8px; }
+  #s-como .step h4 { margin: 0 0 12px; font: 400 52px "Tondu"; text-transform: uppercase; line-height: 1; }
+  #s-como .step p { margin: 0; font: 400 38px/1.3 "Neo Sans"; }
+  #s-como .ico { width: 88px; flex: none; }
+  #s-como .ico svg { width: 88px; height: 88px; display: block; }
+  /* número en verde claro dentro de la tarjeta blanca/gris (en verde queda blanco) */
+  #s-como .card.claro .num { color: var(--acento); }
+  body[data-superficie="verde"] #s-como .card.claro .num { color: #fff; }
+  #s-como .cta { top: 1600px; }
+
+  /* ---------- Pantalla 3: Elige tu desafío ---------- */
+  #s-desafio .eyebrow { position: absolute; left: 0; right: 0; top: 232px; text-align: center; }
+  #s-desafio h2 { position: absolute; left: 0; right: 0; top: 296px; text-align: center; font-size: 104px; margin: 0; white-space: nowrap; }
+  #s-desafio .cards { position: absolute; left: 96px; right: 96px; top: 488px; display: flex; flex-direction: column; gap: 32px; }
+  #s-desafio .dcard { display: flex; align-items: center; gap: 40px; padding: 40px 48px; min-height: 304px; cursor: pointer; transition: transform .15s; }
+  #s-desafio .dcard:active { transform: scale(.98); }
+  #s-desafio .esp { width: 176px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #s-desafio .esp img { width: 176px; }
+  #s-desafio .esp .multi { display: flex; gap: 6px; align-items: flex-end; }
+  #s-desafio .dcard h4 { margin: 0 0 20px; font: 400 72px "Tondu"; white-space: nowrap; text-transform: uppercase; line-height: .9; }
+  #s-desafio .dcard .mech { display: inline-block; font: 400 30px "Tondu"; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 12px 24px 8px;
+    background: var(--acento); color: #fff; border: 3px solid transparent; }
+  #s-desafio .card.oscuro .mech { border-color: rgba(255,255,255,.55); }
+  body[data-superficie="verde"] #s-desafio .card.claro .mech { background: #fff; color: var(--teal); }
+  #s-desafio .bars { display: flex; gap: 10px; margin-left: auto; align-items: flex-end; height: 88px; }
+  #s-desafio .bars i { width: 24px; border-radius: 8px; border: 3px solid currentColor; display: block; opacity: .45; }
+  #s-desafio .bars i.f { background: currentColor; opacity: 1; }
+  #s-desafio .cta { top: 1610px; }
+
+  /* ---------- Pantalla 4: Juego ---------- */
+  #s-juego .time { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font: 400 40px "Tondu"; letter-spacing: .2em; text-transform: uppercase; }
+  #s-juego .lvln { position: absolute; left: 0; right: 0; top: 720px; text-align: center; font: 400 34px "Tondu"; letter-spacing: .2em; }
+  #s-juego .lvl { position: absolute; left: 96px; right: 96px; top: 784px; height: 168px; display: flex; align-items: center; justify-content: center; font-size: 160px; white-space: nowrap; }
+  #s-juego .lvl span { display: inline-block; }
+  #s-juego .meter { position: absolute; left: 96px; right: 96px; top: 1128px; height: 64px; border-radius: 999px; border: 4px solid #fff; overflow: hidden; background: var(--acento); }
+  #s-juego .meter b { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background: #fff; border-radius: 999px; transition: width .12s linear; }
+  #s-juego .ticks { position: absolute; left: 96px; right: 96px; top: 1224px; display: flex; justify-content: space-between; font: 400 28px "Tondu"; letter-spacing: .06em; text-transform: uppercase; }
+  #s-juego .ticks span { opacity: .55; }
+  #s-juego .ticks span.on { opacity: 1; }
+  #s-juego .peak { position: absolute; left: 0; right: 0; top: 1352px; text-align: center; font: 400 40px "Neo Sans"; }
+
+  /* ---------- Pantalla 5: Resultado ---------- */
+  #s-resultado .logo { position: absolute; left: 50%; top: 224px; width: 480px; transform: translateX(-50%); }
+  #s-resultado .eyebrow { position: absolute; left: 0; right: 0; top: 504px; text-align: center; }
+  #s-resultado .lvl { position: absolute; left: 96px; right: 96px; top: 568px; height: 168px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 128px; white-space: nowrap; }
+  #s-resultado .lvl span { display: inline-block; }
+  #s-resultado .score { position: absolute; left: 0; right: 0; top: 768px; text-align: center; font: 400 300px "Tondu"; line-height: .9; font-variant-numeric: tabular-nums; }
+  #s-resultado .pts { position: absolute; left: 0; right: 0; top: 1064px; text-align: center; font: 400 34px "Tondu"; letter-spacing: .3em; }
+  #s-resultado .ladder { position: absolute; left: 80px; right: 80px; top: 1200px; display: flex; gap: 8px; } /* 16 px extra por lado para que MEGAGRITO y LEGENDARIO respiren */
+  #s-resultado .ladder div { flex: 1; min-width: 0; text-align: center; }
+  #s-resultado .ladder i { display: block; height: 28px; border-radius: 999px; background: var(--acento); border: 3px solid rgba(255,255,255,.55); margin-bottom: 16px; transition: background .2s, transform .2s; }
+  #s-resultado .ladder i.f { background: #fff; border-color: #fff; }
+  #s-resultado .ladder i.pop { transform: scaleY(1.5); }
+  #s-resultado .ladder span { display: block; font: 400 28px "Tondu"; line-height: 1.05; text-transform: uppercase; letter-spacing: 0; opacity: .6; margin-top: 8px; }
+  #s-resultado .ladder span.on { opacity: 1; }
+  #s-resultado .ladder small { display: block; font: 400 28px "Neo Sans"; opacity: .8; }
+  #s-resultado .cta { top: 1600px; }
+  .ring { position: absolute; left: 50%; top: 904px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; border: 6px solid #fff; opacity: 0; pointer-events: none; }
+  .ring.go { animation: ring 1s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes ring { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(5); } }
+  .punch { animation: punch .55s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes punch { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .flip { animation: flip .32s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes flip { 0% { transform: translateY(40px) scale(.85); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+  /* ---------- Pantalla 6: Nombre ---------- */
+  #s-nombre .eyebrow { position: absolute; left: 0; right: 0; top: 232px; text-align: center; }
+  #s-nombre h2 { position: absolute; left: 0; right: 0; top: 296px; text-align: center; font-size: 104px; margin: 0; white-space: nowrap; }
+  #s-nombre h2 .l2 { margin-top: 12px; }
+  #s-nombre .input { position: absolute; left: 96px; right: 96px; top: 552px; height: 144px; border-radius: 32px; background: var(--superficie); color: var(--superficie-texto); display: flex; align-items: center; justify-content: center; font: 400 64px "Tondu"; padding-top: 8px; box-shadow: 0 12px 32px rgba(0, 92, 98, .16); }
+  body[data-superficie="verde"] #s-nombre .input { box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 12px 32px rgba(0, 92, 98, .25); }
+  #s-nombre .input .ph { opacity: .45; }
+  body[data-superficie="verde"] #s-nombre .input .ph { opacity: .7; }
+  #s-nombre .count { position: absolute; left: 96px; right: 96px; top: 712px; text-align: right; font: 400 28px "Neo Sans"; opacity: .9; }
+  #s-nombre .kb { position: absolute; left: 96px; right: 96px; top: 792px; display: flex; flex-direction: column; gap: 16px; }
+  #s-nombre .row { display: flex; gap: 12px; justify-content: center; }
+  #s-nombre .k { width: 78px; height: 104px; border-radius: 20px; background: #fff; color: var(--teal); display: flex; align-items: center; justify-content: center; font: 400 44px "Tondu"; padding-top: 6px; box-shadow: 0 6px 0 var(--sombra); }
+  /* teclas secundarias en verde claro */
+  #s-nombre .k.wide, #s-nombre .k.del { background: var(--acento); color: #fff; box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 6px 0 var(--sombra); font-size: 34px; letter-spacing: .12em; }
+  #s-nombre .k.wide { width: 528px; }
+  #s-nombre .k.del { width: 348px; }
+  #s-nombre .cta { top: 1600px; }
+
+  /* ---------- Pantalla 7: Ranking ---------- */
+  #s-ranking .eyebrow { position: absolute; left: 0; right: 0; top: 232px; text-align: center; }
+  #s-ranking h2 { position: absolute; left: 0; right: 0; top: 296px; text-align: center; font-size: 104px; margin: 0; }
+  #s-ranking .tabs { position: absolute; left: 96px; right: 96px; top: 472px; display: flex; gap: 12px; justify-content: center; }
+  #s-ranking .tabs b { font: 400 30px "Tondu"; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; padding: 16px 28px 11px; border-radius: 999px; background: var(--acento); border: 3px solid rgba(255,255,255,.55); }
+  #s-ranking .tabs b.on { background: #fff; border-color: #fff; color: var(--teal); }
+  #s-ranking .list { position: absolute; left: 96px; right: 96px; top: 584px; display: flex; flex-direction: column; gap: 12px; }
+  #s-ranking .r { display: flex; align-items: center; gap: 24px; height: 104px; padding: 0 40px; border-radius: 24px; background: var(--superficie); color: var(--superficie-texto); }
+  body[data-superficie="verde"] #s-ranking .r { box-shadow: inset 0 0 0 2px rgba(255,255,255,.45); }
+  #s-ranking .r.me { background: var(--acento); color: #fff; box-shadow: inset 0 0 0 4px #fff, 0 12px 32px rgba(0, 92, 98, .25); }
+  body[data-superficie="verde"] #s-ranking .r.me { background: #fff; color: var(--teal); box-shadow: 0 12px 32px rgba(0, 92, 98, .25); }
+  body[data-superficie="verde"] #s-ranking .r.me .you { background: var(--acento); color: #fff; }
+  #s-ranking .r .pos { font: 400 40px "Tondu"; width: 64px; padding-top: 4px; }
+  #s-ranking .r .nm { font: 400 44px "Tondu"; text-transform: uppercase; line-height: 1; }
+  #s-ranking .r .lv { font: 400 28px "Neo Sans"; opacity: .85; margin-top: 6px; }
+  #s-ranking .r .sc { margin-left: auto; font: 400 60px "Tondu"; font-variant-numeric: tabular-nums; }
+  #s-ranking .r .you { font: 400 28px "Tondu"; letter-spacing: .1em; background: #fff; color: var(--teal); border-radius: 999px; padding: 6px 16px 2px; margin-left: 16px; vertical-align: middle; }
+  #s-ranking .cta { top: 1600px; }
+
+  /* ---------- Documento: niveles y puntajes ---------- */
+  .doc { display: none; position: absolute; inset: 0; overflow: auto; padding: 36px 44px 80px; color: #2f4a4c; background: #fff; }
+  .doc h2 { font: 400 40px "Tondu"; color: var(--teal); text-transform: uppercase; margin: 0 0 6px; }
+  .doc h3 { font: 400 26px "Tondu"; color: var(--teal); text-transform: uppercase; margin: 34px 0 10px; }
+  .doc p, .doc li { font-size: 17px; line-height: 1.55; max-width: 74ch; }
+  .doc table { border-collapse: collapse; width: 100%; max-width: 900px; font-size: 16px; }
+  .doc th { text-align: left; font: 400 14px "Tondu"; letter-spacing: .08em; text-transform: uppercase; color: #6a7d7e; padding: 8px 12px; border-bottom: 2px solid var(--teal); }
+  .doc td { padding: 10px 12px; border-bottom: 1px solid #e6e4e0; font-variant-numeric: tabular-nums; }
+  .doc td.lv { font-family: "Tondu"; color: var(--teal); text-transform: uppercase; }
+  .doc .bar { height: 10px; border-radius: 6px; background: #e6f4f5; position: relative; min-width: 160px; }
+  .doc .bar i { position: absolute; top: 0; bottom: 0; background: var(--teal); border-radius: 6px; }
+  .doc .callout { border-left: 4px solid var(--teal); background: #f1f8f8; padding: 12px 16px; border-radius: 0 10px 10px 0; max-width: 900px; margin: 14px 0; }
+  .doc .callout b { font-weight: 400; color: var(--teal); }
+</style>
+</head>
+<body class="mode-use em-bloque">
+
+<aside>
+  <h1>Gritómetro</h1>
+  <p class="sub">Mockups a tamaño tótem (1080×1920) con las fuentes, los logos y el fondo de la marca. Elige una pantalla, compara opciones y dibuja encima.</p>
+
+  <h2>PANTALLAS</h2>
+  <div class="nav" id="nav"></div>
+
+  <h2>OPCIONES PARA COMPARAR</h2>
+  <div class="opt">
+    <label>Palabra destacada (reemplaza el negro)</label>
+    <div class="seg" data-opt="em">
+      <button data-v="bloque">A · Bloque blanco</button>
+      <button data-v="gris">B · Gris Noraver</button>
+    </div>
+  </div>
+  <div class="opt">
+    <label>Orden de las tarjetas</label>
+    <div class="seg" data-opt="cards">
+      <button data-v="bvb">Blanco · Verde · Blanco</button>
+      <button data-v="vbv">Verde · Blanco · Verde</button>
+    </div>
+  </div>
+  <div class="opt">
+    <label>Tarjeta clara</label>
+    <div class="seg" data-opt="claro">
+      <button data-v="blanco">Blanco</button>
+      <button data-v="gris">Gris Noraver</button>
+      <button data-v="verde">Verde claro</button>
+    </div>
+  </div>
+  <div class="opt">
+    <label>Cómo se ve la dificultad (la espora no cambia)</label>
+    <div class="seg" data-opt="ind">
+      <button data-v="bars">Barras 1·2·3</button>
+      <button data-v="multi">1·2·3 esporas</button>
+    </div>
+  </div>
+  <p class="hint">Tus dibujos, notas y opciones elegidas se guardan solos en este navegador. Claude los puede leer desde aquí.</p>
+</aside>
+
+<main>
+  <div class="toolbar">
+    <div class="grp">
+      <button class="tbtn" data-mode="use">👆 Usar</button>
+      <button class="tbtn" data-mode="draw">✏️ Dibujar</button>
+    </div>
+    <div class="grp" id="colors"></div>
+    <div class="grp">
+      <button class="tbtn" data-size="6">Fino</button>
+      <button class="tbtn" data-size="14">Medio</button>
+      <button class="tbtn" data-size="28">Grueso</button>
+      <button class="tbtn" data-tool="eraser">Borrador</button>
+    </div>
+    <div class="grp" id="variantGrp"></div>
+    <div class="grp">
+      <button class="tbtn" id="undo">↶ Deshacer</button>
+      <button class="tbtn" id="clear">Borrar dibujo</button>
+      <button class="tbtn" id="png">Descargar PNG</button>
+    </div>
+    <div class="grp">
+      <button class="tbtn" id="replay">▶ Repetir animación</button>
+      <button class="tbtn" id="notesBtn">📝 Notas</button>
+    </div>
+  </div>
+
+  <div class="work">
+    <div class="stagewrap" id="wrap">
+      <div class="frame" id="frame">
+        <div class="stage" id="stage">
+
+          <!-- 1 · INICIO -->
+          <section class="screen" id="s-inicio">
+            <img class="tq" src="assets/tq-blanco.svg" alt="Tecnoquímicas" />
+            <img class="logo" src="assets/noraver-garganta-blanco.svg" alt="Noraver Garganta" />
+            <h2 class="tondu"><div>GRITA</div><div class="l2"><span class="em">SI PUEDES</span></div></h2>
+            <p class="sub neo">Mide la potencia de tu voz.<br />¿Llegarás a legendario?</p>
+            <button class="cta pulse">TOCA PARA COMENZAR</button>
+          </section>
+
+          <!-- 2 · CÓMO FUNCIONA -->
+          <section class="screen" id="s-como">
+            <img class="tq" src="assets/tq-blanco.svg" alt="Tecnoquímicas" />
+            <img class="logo" src="assets/noraver-garganta-blanco.svg" alt="Noraver Garganta" />
+            <h2 class="tondu">CÓMO <span class="em">FUNCIONA</span></h2>
+            <div class="steps" id="steps"></div>
+            <button class="cta">COMENZAR</button>
+          </section>
+
+          <!-- 3 · ELIGE TU DESAFÍO -->
+          <section class="screen" id="s-desafio">
+            <img class="tq" src="assets/tq-blanco.svg" alt="Tecnoquímicas" />
+            <div class="eyebrow">Nivel de exigencia</div>
+            <h2 class="tondu">ELIGE TU <span class="em">DESAFÍO</span></h2>
+            <div class="cards" id="dcards"></div>
+            <button class="cta ghost">← VOLVER</button>
+          </section>
+
+          <!-- 4 · JUEGO -->
+          <section class="screen" id="s-juego">
+            <img class="tq" src="assets/tq-blanco.svg" alt="Tecnoquímicas" />
+            <div class="chip">Difícil · x2</div>
+            <div class="time">¡Grita! · <span id="jt">3</span> s</div>
+            <div class="lvln" id="jn">NIVEL 01 / 05</div>
+            <div class="lvl tondu"><span id="jl">SUSURRO</span></div>
+            <div class="meter"><b id="jm"></b></div>
+            <div class="ticks" id="jticks"></div>
+            <div class="peak">Siguiente: <span id="jnext">Voz</span></div>
+          </section>
+
+          <!-- 5 · RESULTADO -->
+          <section class="screen" id="s-resultado">
+            <img class="tq" src="assets/tq-blanco.svg" alt="Tecnoquímicas" />
+            <div class="chip">Difícil · x2</div>
+            <img class="logo" src="assets/noraver-garganta-blanco.svg" alt="Noraver Garganta" />
+            <div class="eyebrow">Tu resultado</div>
+            <div class="lvl tondu"><span id="rl">SUSURRO</span></div>
+            <div class="score" id="rs">0</div>
+            <div class="pts">PUNTOS</div>
+            <div class="ladder" id="ladder"></div>
+            <div class="ring" id="ring"></div>
+            <button class="cta">INGRESA TU NOMBRE</button>
+          </section>
+
+          <!-- 6 · NOMBRE -->
+          <section class="screen" id="s-nombre">
+            <img class="tq" src="assets/tq-blanco.svg" alt="Tecnoquímicas" />
+            <div class="eyebrow">¡Megagrito! · 194 puntos</div>
+            <h2 class="tondu"><div>ESCRIBE TU</div><div class="l2"><span class="em">NOMBRE</span></div></h2>
+            <div class="input"><span class="ph">TU NOMBRE</span></div>
+            <div class="count">0 / 12</div>
+            <div class="kb" id="kb"></div>
+            <button class="cta">GUARDAR</button>
+          </section>
+
+          <!-- 7 · RANKING -->
+          <section class="screen" id="s-ranking">
+            <img class="tq" src="assets/tq-blanco.svg" alt="Tecnoquímicas" />
+            <div class="eyebrow">Ranking</div>
+            <h2 class="tondu">TOP <span class="em">DEL DÍA</span></h2>
+            <div class="tabs"><b class="on">Todos</b><b>Fácil</b><b>Intermedio</b><b>Difícil</b></div>
+            <div class="list" id="rank"></div>
+            <button class="cta">JUGAR DE NUEVO</button>
+          </section>
+
+          <canvas class="ink" id="ink" width="1080" height="1920"></canvas>
+        </div>
+      </div>
+
+      <!-- Documento (no es pantalla del tótem) -->
+      <section class="doc" id="s-niveles"></section>
+    </div>
+
+    <div class="notes">
+      <h3 id="ntitle">Notas</h3>
+      <div class="what" id="what"></div>
+      <textarea id="note" placeholder="Escribe aquí lo que cambiarías en esta pantalla…"></textarea>
+      <div class="saved" id="saved">Se guarda solo.</div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ===================== Datos ===================== */
+const SCREENS = [
+  { id: "inicio", n: "01", name: "Inicio",
+    what: "Proporciones de agencia: logo Noraver a <b>600 px</b> (antes 880), «GRITA SI PUEDES» a 160 px, texto a 40 px y botón más compacto (132 px de alto). Márgenes de 96 px y más aire entre bloques." },
+  { id: "como", n: "02", name: "Cómo funciona",
+    what: "Logo más contenido (480 px), tarjetas con radio 32 y textos a escala. Las tarjetas claras siguen el selector <b>«Tarjeta clara»</b>: prueba <b>Verde claro</b> (la espora y los íconos pasan a blanco, con borde fino para que se despegue del fondo)." },
+  { id: "desafio", n: "03", name: "Elige tu desafío",
+    what: "Mismos 5 segundos en las tres; cambia lo difícil que es subir y el multiplicador. Tarjetas más proporcionadas, chips de «5 segundos · x2» en <b>verde claro</b> y tarjetas claras que siguen el selector «Tarjeta clara» (prueba <b>Verde claro</b>)." },
+  { id: "juego", n: "04", name: "Juego",
+    what: "Misma idea con la nueva escala: la pista del medidor y el chip de dificultad en <b>verde claro</b>, y el nombre del nivel se ajusta para que «¡MEGAGRITO!» quepa en una línea." },
+  { id: "resultado", n: "05", name: "Resultado",
+    what: "Arriba va el <b>logo Noraver Garganta</b> en lugar de la espora. El nivel alto ahora se llama <b>«¡Megagrito!»</b>. Puntaje a 300 px y escalera de niveles con pista en <b>verde claro</b>. Usa «Repetir animación»." },
+  { id: "nombre", n: "06", name: "Nombre",
+    what: "Escala más sobria (título 104 px, teclas 78×104). Las teclas <b>ESPACIO y BORRAR van en verde claro</b>; el campo del nombre sigue el selector «Tarjeta clara»." },
+  { id: "ranking", n: "07", name: "Ranking",
+    what: "Filas más compactas y alineadas a 96 px. Pestañas no activas y <b>tu fila en verde claro</b> con borde blanco; las demás filas siguen el selector «Tarjeta clara». El nivel alto ahora se llama «¡Megagrito!»." },
+  { id: "niveles", n: "★", name: "Niveles y puntajes", doc: true,
+    what: "Cómo se calcula el puntaje hoy, hasta qué puntaje llega cada nivel y qué cambiaría." },
+];
+
+const DIFF = {
+  easy:   { name: "Fácil",      mult: 1,   sustain: 1, exp: 0.7, levels: [["Susurro",0],["Voz",30],["¡Grito!",60]] },
+  medium: { name: "Intermedio", mult: 1.5, sustain: 2, exp: 1.2, levels: [["Susurro",0],["Voz normal",40],["Grito",65],["¡Megagrito!",85]] },
+  hard:   { name: "Difícil",    mult: 2,   sustain: 3, exp: 1.8, levels: [["Susurro",0],["Voz",50],["Grito fuerte",75],["¡Megagrito!",92],["¡Legendario!",98]] },
+};
+
+const COPY = {
+  a: { easy: ["Sostén tu grito 1 segundo", "1 s · x1"], medium: ["Sostén tu grito 2 segundos", "2 s · x1,5"], hard: ["Sostén 3 segundos sin bajar", "3 s · x2"] },
+  b: { easy: ["Calienta la voz", "Puntaje x1"], medium: ["Sube el volumen", "Puntaje x1,5"], hard: ["Grito legendario", "Puntaje x2"] },
+  c: { easy: ["Calienta la voz y suelta tu primer grito", "1 s · x1"], medium: ["Mantén la potencia 2 segundos", "2 s · x1,5"], hard: ["Solo los más fuertes llegan arriba", "3 s · x2"] },
+};
+
+/* ===================== Estado ===================== */
+const LS = "gritometro-mockups-v1";
+const state = Object.assign(
+  { screen: "inicio", em: "bloque", cards: "vbv", claro: "blanco", copy: "a", ind: "bars", ink: {}, notes: {} },
+  JSON.parse(localStorage.getItem(LS) || "{}")
+);
+let save = () => { localStorage.setItem(LS, JSON.stringify(state)); };
+
+/* ===================== Render ===================== */
+const $ = (s) => document.querySelector(s);
+
+function cardTone(i) {
+  const seq = state.cards === "bvb" ? ["claro", "oscuro", "claro"] : ["oscuro", "claro", "oscuro"];
+  return seq[i];
+}
+
+function renderSteps() {
+  const steps = [
+    ["01", "Acércate", "Párate frente al micrófono.", mic()],
+    ["02", "Grita", "Con toda tu potencia, sin soltar el grito.", wave()],
+    ["03", "Supéralo", "Sube de nivel y llega a legendario.", trophy()],
+  ];
+  $("#steps").innerHTML = steps.map((s, i) => `
+    <div class="step card ${cardTone(i)}">
+      <div class="num">${s[0]}</div>
+      <div style="flex:1"><h4>${s[1]}</h4><p>${s[2]}</p></div>
+      <div class="ico">${s[3]}</div>
+    </div>`).join("");
+}
+
+function renderDesafio() {
+  const ids = ["easy", "medium", "hard"];
+  $("#dcards").innerHTML = ids.map((id, i) => {
+    const tone = cardTone(i);
+    const mech = `<span class="mech">5 segundos</span><span class="mech">x${String(DIFF[id].mult).replace(".", ",")}</span>`;
+    // espora teal sobre superficie blanca/gris; blanca sobre verde claro o teal
+    const src = tone === "claro" && state.claro !== "verde" ? "assets/espora-teal.svg" : "assets/espora.svg";
+    const espora = state.ind === "multi"
+      ? `<div class="multi">${Array.from({ length: i + 1 }, () => `<img src="${src}" style="width:${i === 2 ? 64 : i === 1 ? 92 : 160}px">`).join("")}</div>`
+      : `<img src="${src}">`;
+    const bars = state.ind === "bars" ? `<div class="bars">${[0,1,2].map(k => `<i class="${k <= i ? "f" : ""}" style="height:${32 + k * 28}px"></i>`).join("")}</div>` : "";
+    return `<div class="dcard card ${tone}">
+      <div class="esp">${espora}</div>
+      <div style="flex:1;min-width:0"><h4>${DIFF[id].name}</h4><div style="display:flex;gap:12px">${mech}</div></div>
+      ${bars}
+    </div>`;
+  }).join("");
+}
+
+function renderKb() {
+  const rows = ["1234567890", "QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"];
+  $("#kb").innerHTML = rows.map(r => `<div class="row">${[...r].map(c => `<div class="k">${c}</div>`).join("")}</div>`).join("")
+    + `<div class="row"><div class="k wide">ESPACIO</div><div class="k del">BORRAR</div></div>`;
+}
+
+function renderRank() {
+  const rows = [["Valentina","¡Legendario! · Difícil",196],["Andrés","¡Megagrito! · Difícil",188],["Camila","¡Megagrito! · Intermedio",142],["Juan Diego","¡Megagrito! · Difícil",194,1],["Sofía","Grito fuerte · Difícil",160],["Mateo","¡Grito! · Fácil",92],["Isabella","Grito · Intermedio",110],["Sebas","Voz · Fácil",48]]
+    .sort((a, b) => b[2] - a[2]);
+  $("#rank").innerHTML = rows.map((r, i) => `
+    <div class="r ${r[3] ? "me" : ""}">
+      <div class="pos">${String(i + 1).padStart(2, "0")}</div>
+      <div><div class="nm">${r[0]}${r[3] ? '<span class="you">TÚ</span>' : ""}</div><div class="lv">${r[1]}</div></div>
+      <div class="sc">${r[2]}</div>
+    </div>`).join("");
+}
+
+/* Ajusta el tamaño para que el texto quepa en una línea (no deforma la fuente). */
+function fitText(el, maxW, maxSize) {
+  el.style.fontSize = maxSize + "px";
+  const w = el.scrollWidth;
+  if (w > maxW) el.style.fontSize = Math.floor(maxSize * maxW / w) + "px";
+}
+
+function pts(scale, mult) { return Math.round(scale * mult); }
+
+function renderNiveles() {
+  const rowsFor = (d) => d.levels.map((l, i) => {
+    const lo = pts(l[1], d.mult);
+    const hi = i < d.levels.length - 1 ? pts(d.levels[i + 1][1], d.mult) - 1 : 100 * d.mult;
+    const vol = Math.round(100 * Math.pow(l[1] / 100, 1 / d.exp));
+    const span = d.levels[i + 1] ? d.levels[i + 1][1] - l[1] : 100 - l[1];
+    return `<tr><td class="lv">${l[0]}</td><td>${lo} – ${hi}</td><td>${vol}%</td>
+      <td><div class="bar"><i style="left:${l[1]}%;width:${span}%"></i></div></td></tr>`;
+  }).join("");
+  const table = (id) => {
+    const d = DIFF[id];
+    return `<h3>${d.name} · puntaje x${String(d.mult).replace(".", ",")} · máximo ${100 * d.mult} · sostener ${d.sustain} s</h3>
+      <table><tr><th>Nivel</th><th>Puntos</th><th>Volumen mínimo</th><th>Parte de la escala</th></tr>${rowsFor(d)}</table>`;
+  };
+  $("#s-niveles").innerHTML = `
+    <h2>Niveles y puntajes (cómo funciona hoy)</h2>
+    <p>La persona grita 5 segundos. El micrófono mide el <b>pico</b> de su grito (sin el ruido del lugar) en una escala de 0 a 100. Cada dificultad tiene una curva: en Difícil cuesta mucho más subir. Ese número decide el nivel y el puntaje es <b>escala × multiplicador</b>.</p>
+    <p style="font-size:15px;color:#6a7d7e">«Volumen mínimo» = qué parte de la potencia máxima que mide el micrófono (ya sin el ruido del lugar) hay que alcanzar.</p>
+    ${table("easy")}${table("medium")}${table("hard")}
+    <h3>Lo que veo raro y te propongo</h3>
+    <div class="callout"><b>1. Legendario es casi imposible.</b> En Difícil se necesita el 99% de la potencia: solo 196 a 200 puntos. En un evento casi nadie llegará, y es el nivel que más vende la experiencia. Propuesta: bajarlo a 90+ de la escala (180+ puntos).</div>
+    <div class="callout"><b>2. «Susurro» en Difícil llega hasta 99 puntos.</b> Alguien que grita fuerte puede ver «Susurro» y sentirse burlado. Propuesta: que el primer nivel se llame igual en todas pero sea más corto.</div>
+    <div class="callout"><b>3. Los nombres cambian entre dificultades</b> («Voz», «Voz normal», «¡Grito!», «Grito fuerte»). Ya unificamos el nivel alto como <b>¡Megagrito!</b> en Intermedio y Difícil. Propuesta: una sola escalera para todas, por ejemplo <b>Susurro → Voz → Grito → ¡Megagrito! → ¡Legendario!</b>, y que Fácil e Intermedio lleguen hasta donde les toca.</div>
+    <div class="callout"><b>4. El ranking «Todos» mezcla dificultades.</b> Fácil llega máximo a 100 e Intermedio a 150, así que nunca le ganan a Difícil. Ya hay pestañas por dificultad; propongo que el ranking abra en la dificultad que se acaba de jugar.</div>
+    <div class="callout"><b>5. Sostener vs. pico.</b> Hoy el puntaje sale del pico, no de cuánto sostienes. Las tarjetas dicen «sostén 1/2/3 s»: si lo decimos, el juego debe medirlo así (o cambiamos el texto).</div>`;
+}
+
+/* Íconos lineales simples (trazo del color del texto) */
+function mic() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="110"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>`; }
+function wave() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" width="110"><path d="M2 12h3l2.5-6 4 12 3-8 2 4h5.5"/></svg>`; }
+function trophy() { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="110"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>`; }
+
+function applyOptions() {
+  document.body.classList.remove("em-bloque", "em-gris");
+  document.body.classList.add("em-" + state.em);
+  const SUP = { blanco: ["#FFFFFF", "#0099A2"], gris: ["#DEDDDC", "#0099A2"], verde: ["#1FA4A8", "#FFFFFF"] }[state.claro] || ["#FFFFFF", "#0099A2"];
+  document.documentElement.style.setProperty("--card-claro", SUP[0]);
+  document.documentElement.style.setProperty("--superficie", SUP[0]);
+  document.documentElement.style.setProperty("--superficie-texto", SUP[1]);
+  document.body.dataset.superficie = state.claro;
+  document.querySelectorAll(".seg").forEach(seg => {
+    const k = seg.dataset.opt;
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === state[k]));
+  });
+  renderSteps(); renderDesafio();
+}
+
+/* ===================== Variantes por pantalla =====================
+ * Cada archivo de parts/ llama registerVariants("juego", [{ id, label, html, css, onShow(root), onHide() }]).
+ * La variante "actual" es el diseño original de la pantalla. */
+const VARIANTS = {};
+/* Variantes elegidas por el cliente (se abren por defecto). */
+const DEFAULT_VARIANT = { inicio: "v2", juego: "v1", ranking: "v3" };
+function registerVariants(screen, list) {
+  VARIANTS[screen] = (VARIANTS[screen] || []).concat(list);
+  list.forEach(v => {
+    if (v.css) { const st = document.createElement("style"); st.textContent = v.css; document.head.appendChild(st); }
+  });
+}
+window.registerVariants = registerVariants;
+state.variant ||= {};
+let activeVariant = null;
+
+function renderVariant(id) {
+  if (activeVariant && activeVariant.onHide) { try { activeVariant.onHide(); } catch (e) { console.error(e); } }
+  activeVariant = null;
+  document.querySelectorAll(".variant-root").forEach(el => el.remove());
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("has-variant"));
+  const list = VARIANTS[id] || [];
+  const grp = $("#variantGrp");
+  grp.classList.toggle("has", list.length > 0);
+  if (!list.length) { grp.innerHTML = ""; return; }
+  const cur = state.variant[id] || (list.some(v => v.id === DEFAULT_VARIANT[id]) ? DEFAULT_VARIANT[id] : list[0].id);
+  grp.innerHTML = `<span style="font-size:13px;color:#6a7d7e;margin-right:2px">Variante:</span>`
+    + [{ id: "actual", label: "Antes" }].concat(list).map(v => `<button class="tbtn ${v.id === cur ? "on" : ""}" data-variant="${v.id}">${v.label}</button>`).join("");
+  if (cur === "actual") return;
+  const v = list.find(x => x.id === cur) || list[0];
+  const sec = $("#s-" + id);
+  const root = document.createElement("div");
+  root.className = `variant-root v-${id}-${v.id}`;
+  root.innerHTML = v.html || "";
+  sec.appendChild(root); sec.classList.add("has-variant");
+  activeVariant = v;
+  if (v.onShow) { try { v.onShow(root); } catch (e) { console.error(e); } }
+}
+
+/* ===================== Navegación ===================== */
+function renderNav() {
+  $("#nav").innerHTML = SCREENS.map(s => `<button data-s="${s.id}" class="${s.id === state.screen ? "on" : ""} ${Object.keys(state.ink).concat(Object.keys(state.notes).filter(k => state.notes[k])).some(k => k === s.id || k.startsWith(s.id + ":")) ? "has-ink" : ""}"><span>${s.n}</span>${s.name}<i class="dot"></i></button>`).join("");
+}
+
+function show(id) {
+  state.screen = id; save(); renderNav();
+  const sc = SCREENS.find(s => s.id === id);
+  document.querySelectorAll(".screen").forEach(el => el.classList.toggle("on", el.id === "s-" + id));
+  const isDoc = !!sc.doc;
+  $("#frame").style.display = isDoc ? "none" : "";
+  $("#s-niveles").classList.toggle("on", isDoc);
+  $("#ntitle").textContent = sc.n + " · " + sc.name;
+  $("#what").innerHTML = sc.what;
+  stopGame();
+  renderVariant(id);
+  $("#note").value = state.notes[inkKey()] || "";
+  loadInk(); fit();
+  const usingVariant = document.querySelector("#s-" + id + ".has-variant");
+  if (!usingVariant && id === "resultado") playResult();
+  if (!usingVariant && id === "juego") playGame();
+}
+
+/* ===================== Escalado del tótem ===================== */
+function fit() {
+  const w = $("#wrap"), f = $("#frame");
+  const s = Math.min((w.clientHeight - 32) / 1920, (w.clientWidth - 32) / 1080);
+  f.style.transform = `scale(${s})`;
+  f.style.margin = `${(1920 * s - 1920) / 2}px ${(1080 * s - 1080) / 2}px`;
+}
+addEventListener("resize", fit);
+
+/* ===================== Animación de resultado ===================== */
+let resTimer = null;
+function playResult() {
+  const d = DIFF.hard, target = 194, scale = target / d.mult;
+  const ladder = $("#ladder");
+  ladder.innerHTML = d.levels.map((l, i) => {
+    const lo = pts(l[1], d.mult);
+    return `<div><i></i><small>${lo}+</small><span>${l[0].replace(/[¡!]/g, "")}</span></div>`;
+  }).join("");
+  const segs = [...ladder.querySelectorAll("i")], labels = [...ladder.querySelectorAll("span")];
+  const rl = $("#rl"), rs = $("#rs"), ring = $("#ring");
+  rs.classList.remove("punch"); ring.classList.remove("go");
+  cancelAnimationFrame(resTimer);
+  let lastLevel = -1; const t0 = performance.now(), dur = 2600;
+  const ease = (t) => 1 - Math.pow(1 - t, 3.2);
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / dur), v = ease(t) * scale;
+    rs.textContent = Math.round(v * d.mult);
+    let li = 0; d.levels.forEach((l, i) => { if (v >= l[1]) li = i; });
+    if (li !== lastLevel) {
+      lastLevel = li;
+      rl.textContent = d.levels[li][0].toUpperCase();
+      fitText(rl, 888, 128);
+      rl.classList.remove("flip"); void rl.offsetWidth; rl.classList.add("flip");
+      segs.forEach((s, i) => s.classList.toggle("f", i <= li));
+      labels.forEach((s, i) => s.classList.toggle("on", i === li));
+      segs[li].classList.add("pop"); setTimeout(() => segs[li].classList.remove("pop"), 200);
+    }
+    if (t < 1) resTimer = requestAnimationFrame(step);
+    else { void rs.offsetWidth; rs.classList.add("punch"); ring.classList.add("go"); }
+  };
+  rs.textContent = "0";
+  resTimer = requestAnimationFrame(step);
+}
+
+/* ===================== Demo del juego ===================== */
+let gameTimer = null;
+function playGame() {
+  stopGame();
+  const d = DIFF.hard;
+  $("#jticks").innerHTML = d.levels.map(l => `<span>${l[0].replace(/[¡!]/g, "")}</span>`).join("");
+  const spans = [...document.querySelectorAll("#jticks span")];
+  const t0 = performance.now();
+  const loop = (now) => {
+    const t = ((now - t0) % 6000) / 6000;
+    const v = Math.min(97, 100 * Math.pow(Math.sin(Math.min(1, t * 1.25) * Math.PI / 2), 1.4) * (0.94 + 0.06 * Math.sin(now / 90)));
+    $("#jm").style.width = v + "%";
+    let li = 0; d.levels.forEach((l, i) => { if (v >= l[1]) li = i; });
+    const jl = $("#jl"), name = d.levels[li][0].toUpperCase();
+    if (jl.textContent !== name) { jl.textContent = name; fitText(jl, 888, 160); }
+    $("#jn").textContent = `NIVEL ${String(li + 1).padStart(2, "0")} / 05`;
+    $("#jnext").textContent = d.levels[li + 1] ? d.levels[li + 1][0].replace(/[¡!]/g, "") : "—";
+    $("#jt").textContent = Math.max(0, 5 - Math.floor(t * 6));
+    spans.forEach((s, i) => s.classList.toggle("on", i <= li));
+    gameTimer = requestAnimationFrame(loop);
+  };
+  gameTimer = requestAnimationFrame(loop);
+}
+function stopGame() { cancelAnimationFrame(gameTimer); }
+
+/* ===================== Pizarra =====================
+ * Cada pantalla y cada variante tienen su propio dibujo y sus notas.
+ * "Antes" usa la clave de la pantalla (así se conservan los dibujos viejos). */
+function inkKey() {
+  const v = state.variant && state.variant[state.screen];
+  const list = VARIANTS[state.screen] || [];
+  const cur = v || (list.some(x => x.id === DEFAULT_VARIANT[state.screen]) ? DEFAULT_VARIANT[state.screen] : list[0] && list[0].id);
+  return list.length && cur && cur !== "actual" ? `${state.screen}:${cur}` : state.screen;
+}
+/* ===================== Pizarra (dibujo) ===================== */
+const ink = $("#ink"), ctx = ink.getContext("2d");
+const COLORS = ["#FF2D2D", "#FFD400", "#1E5BFF", "#00C853", "#FFFFFF"];
+let color = COLORS[0], size = 14, eraser = false, drawing = false, last = null;
+const undo = {};
+
+$("#colors").innerHTML = COLORS.map(c => `<div class="sw" data-c="${c}" style="background:${c}"></div>`).join("");
+
+function loadInk() {
+  ctx.clearRect(0, 0, 1080, 1920);
+  const data = state.ink[inkKey()];
+  if (data) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = data; }
+}
+function storeInk() {
+  const blank = !ctx.getImageData(0, 0, 1080, 1920).data.some((v, i) => i % 4 === 3 && v);
+  if (blank) delete state.ink[inkKey()]; else state.ink[inkKey()] = ink.toDataURL("image/png");
+  save(); renderNav();
+}
+function pos(e) {
+  const r = ink.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * 1080 / r.width, y: (e.clientY - r.top) * 1920 / r.height };
+}
+ink.addEventListener("pointerdown", (e) => {
+  drawing = true; ink.setPointerCapture(e.pointerId); last = pos(e);
+  (undo[inkKey()] ||= []).push(ink.toDataURL()); if (undo[inkKey()].length > 30) undo[inkKey()].shift();
+  ctx.beginPath(); ctx.arc(last.x, last.y, size / 2, 0, Math.PI * 2);
+  ctx.globalCompositeOperation = eraser ? "destination-out" : "source-over";
+  ctx.fillStyle = color; ctx.fill();
+});
+ink.addEventListener("pointermove", (e) => {
+  if (!drawing) return;
+  const p = pos(e);
+  ctx.globalCompositeOperation = eraser ? "destination-out" : "source-over";
+  ctx.strokeStyle = color; ctx.lineWidth = eraser ? size * 3 : size * (e.pressure && e.pointerType === "pen" ? 0.5 + e.pressure : 1);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  last = p;
+});
+const end = () => { if (drawing) { drawing = false; storeInk(); } };
+ink.addEventListener("pointerup", end); ink.addEventListener("pointercancel", end);
+
+/* ===================== Controles ===================== */
+function setMode(m) {
+  document.body.classList.toggle("mode-draw", m === "draw");
+  document.body.classList.toggle("mode-use", m === "use");
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+}
+function syncTools() {
+  document.querySelectorAll(".sw").forEach(s => s.classList.toggle("on", !eraser && s.dataset.c === color));
+  document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("on", +b.dataset.size === size));
+  document.querySelector("[data-tool=eraser]").classList.toggle("on", eraser);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, .sw");
+  if (!t) return;
+  if (t.dataset.s) show(t.dataset.s);
+  if (t.dataset.variant) { state.variant[state.screen] = t.dataset.variant; save(); show(state.screen); }
+  if (t.dataset.mode) setMode(t.dataset.mode);
+  if (t.dataset.c) { color = t.dataset.c; eraser = false; setMode("draw"); syncTools(); }
+  if (t.dataset.size) { size = +t.dataset.size; syncTools(); }
+  if (t.dataset.tool === "eraser") { eraser = !eraser; setMode("draw"); syncTools(); }
+  if (t.closest(".seg")) { state[t.closest(".seg").dataset.opt] = t.dataset.v; save(); applyOptions(); }
+  if (t.id === "undo") { const u = undo[inkKey()]; if (u && u.length) { const img = new Image(); img.onload = () => { ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, 1080, 1920); ctx.drawImage(img, 0, 0); storeInk(); }; img.src = u.pop(); } }
+  if (t.id === "clear") { (undo[inkKey()] ||= []).push(ink.toDataURL()); ctx.clearRect(0, 0, 1080, 1920); storeInk(); }
+  if (t.id === "png") { const a = document.createElement("a"); a.download = `gritometro-${inkKey().replace(":", "-")}-dibujo.png`; a.href = ink.toDataURL(); a.click(); }
+  if (t.id === "notesBtn") { document.body.classList.toggle("notes-open"); t.classList.toggle("on"); setTimeout(fit, 0); }
+  if (t.id === "replay") {
+    if (activeVariant && activeVariant.onShow) show(state.screen);
+    else if (state.screen !== "resultado") show("resultado"); else playResult();
+  }
+});
+let noteT;
+$("#note").addEventListener("input", (e) => {
+  state.notes[inkKey()] = e.target.value; clearTimeout(noteT);
+  noteT = setTimeout(() => { save(); renderNav(); $("#saved").textContent = "Guardado ✓"; setTimeout(() => $("#saved").textContent = "Se guarda solo.", 1200); }, 400);
+});
+
+/* ===================== Inicio ===================== */
+const params = new URLSearchParams(location.search);
+const SOLO = params.get("solo");
+if (SOLO) {
+  document.body.classList.add("solo");
+  state.screen = SOLO;
+  if (params.get("v")) state.variant[SOLO] = params.get("v");
+  if (["blanco", "gris", "verde"].includes(params.get("sup"))) state.claro = params.get("sup"); // &sup= para capturas (no se guarda)
+  save = () => {}; // en modo captura no se toca lo guardado por el usuario
+}
+renderKb(); renderRank(); renderNiveles(); applyOptions(); setMode("use"); syncTools();
+</script>
+<script src="parts/inicio.js"></script>
+<script src="parts/juego.js"></script>
+<script src="parts/ranking.js"></script>
+<script>
+document.fonts.ready.then(() => show(state.screen));
+</script>
+</body>
+</html>

@@ -113,11 +113,11 @@ export function Speedometer({ value, color }: SpeedometerProps) {
         <span className="font-score text-3xl leading-none text-white md:text-4xl">
           {Math.round(v)}
         </span>
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/90">
+        <span className="text-xs uppercase tracking-[0.2em] text-white/90">
           /100
         </span>
       </div>
-      <span className="mt-1 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.18em] text-white/90">
+      <span className="mt-1 whitespace-nowrap text-xs uppercase tracking-[0.18em] text-white/90">
         Índice de grito
       </span>
     </div>

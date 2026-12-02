@@ -85,7 +85,7 @@ export function WaveIcon(props: IconProps) {
   );
 }
 
-/** Nivel 4 — descarga (brutal). */
+/** Nivel 4 — descarga (megagrito). */
 export function BoltIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

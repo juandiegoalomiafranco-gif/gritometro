@@ -1,0 +1,152 @@
+/*
+ * Estilos de las pantallas del tótem copiados TAL CUAL de docs/mockups/index.html
+ * (aprobados por el cliente). Coordenadas en px del lienzo 1080×1920.
+ * No cambiar a mano sin cambiar también el mockup.
+ */
+/* ---------- Pantalla 1: Inicio ---------- */
+#s-inicio .logo { position: absolute; left: 50%; top: 392px; width: 600px; transform: translateX(-50%); }
+#s-inicio h2 { position: absolute; left: 0; right: 0; top: 744px; margin: 0; text-align: center; font-size: 160px; }
+#s-inicio h2 .l2 { margin-top: 16px; }
+#s-inicio .sub { position: absolute; left: 96px; right: 96px; top: 1144px; text-align: center; font-size: 40px; line-height: 1.35; margin: 0; }
+#s-inicio .cta { top: 1472px; }
+
+/* ---------- Pantalla 2: Cómo funciona ---------- */
+#s-como .logo { position: absolute; left: 50%; top: 224px; width: 480px; transform: translateX(-50%); }
+#s-como h2 { position: absolute; left: 0; right: 0; top: 480px; text-align: center; font-size: 104px; margin: 0; white-space: nowrap; }
+#s-como .steps { position: absolute; left: 96px; right: 96px; top: 664px; display: flex; flex-direction: column; gap: 32px; }
+#s-como .step { display: flex; gap: 40px; align-items: center; padding: 40px 48px; min-height: 232px; }
+#s-como .num { font: 400 96px "Tondu"; line-height: .8; width: 120px; flex: none; padding-top: 8px; }
+#s-como .step h4 { margin: 0 0 12px; font: 400 52px "Tondu"; text-transform: uppercase; line-height: 1; }
+#s-como .step p { margin: 0; font: 400 38px/1.3 "Neo Sans"; }
+#s-como .ico { width: 88px; flex: none; }
+#s-como .ico svg { width: 88px; height: 88px; display: block; }
+/* número en verde claro dentro de la tarjeta blanca/gris (en verde queda blanco) */
+#s-como .card.claro .num { color: var(--acento); }
+body[data-superficie="verde"] #s-como .card.claro .num { color: #fff; }
+#s-como .cta { top: 1600px; }
+
+/* ---------- Pantalla 3: Elige tu desafío ---------- */
+#s-desafio .eyebrow { position: absolute; left: 0; right: 0; top: 232px; text-align: center; }
+#s-desafio h2 { position: absolute; left: 0; right: 0; top: 296px; text-align: center; font-size: 104px; margin: 0; white-space: nowrap; }
+#s-desafio .cards { position: absolute; left: 96px; right: 96px; top: 488px; display: flex; flex-direction: column; gap: 32px; }
+#s-desafio .dcard { display: flex; align-items: center; gap: 40px; padding: 40px 48px; min-height: 304px; cursor: pointer; transition: transform .15s; }
+#s-desafio .dcard:active { transform: scale(.98); }
+#s-desafio .esp { width: 176px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#s-desafio .esp img { width: 176px; }
+#s-desafio .esp .multi { display: flex; gap: 6px; align-items: flex-end; }
+#s-desafio .dcard h4 { margin: 0 0 20px; font: 400 72px "Tondu"; white-space: nowrap; text-transform: uppercase; line-height: .9; }
+#s-desafio .dcard .mech { display: inline-block; font: 400 30px "Tondu"; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 12px 24px 8px;
+  background: var(--acento); color: #fff; border: 3px solid transparent; }
+#s-desafio .card.oscuro .mech { border-color: rgba(255,255,255,.55); }
+body[data-superficie="verde"] #s-desafio .card.claro .mech { background: #fff; color: var(--teal); }
+#s-desafio .bars { display: flex; gap: 10px; margin-left: auto; align-items: flex-end; height: 88px; }
+#s-desafio .bars i { width: 24px; border-radius: 8px; border: 3px solid currentColor; display: block; opacity: .45; }
+#s-desafio .bars i.f { background: currentColor; opacity: 1; }
+#s-desafio .cta { top: 1610px; }
+
+/* ---------- Pantalla 4: Juego ---------- */
+#s-juego .time { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font: 400 40px "Tondu"; letter-spacing: .2em; text-transform: uppercase; }
+#s-juego .lvln { position: absolute; left: 0; right: 0; top: 720px; text-align: center; font: 400 34px "Tondu"; letter-spacing: .2em; }
+#s-juego .lvl { position: absolute; left: 96px; right: 96px; top: 784px; height: 168px; display: flex; align-items: center; justify-content: center; font-size: 160px; white-space: nowrap; }
+#s-juego .lvl span { display: inline-block; }
+#s-juego .meter { position: absolute; left: 96px; right: 96px; top: 1128px; height: 64px; border-radius: 999px; border: 4px solid #fff; overflow: hidden; background: var(--acento); }
+#s-juego .meter b { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background: #fff; border-radius: 999px; transition: width .12s linear; }
+#s-juego .ticks { position: absolute; left: 96px; right: 96px; top: 1224px; display: flex; justify-content: space-between; font: 400 28px "Tondu"; letter-spacing: .06em; text-transform: uppercase; }
+#s-juego .ticks span { opacity: .55; }
+#s-juego .ticks span.on { opacity: 1; }
+#s-juego .peak { position: absolute; left: 0; right: 0; top: 1352px; text-align: center; font: 400 40px "Neo Sans"; }
+
+/* ---------- Pantalla 5: Resultado ---------- */
+#s-resultado .logo { position: absolute; left: 50%; top: 224px; width: 480px; transform: translateX(-50%); }
+#s-resultado .eyebrow { position: absolute; left: 0; right: 0; top: 504px; text-align: center; }
+#s-resultado .lvl { position: absolute; left: 96px; right: 96px; top: 568px; height: 168px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 128px; white-space: nowrap; }
+#s-resultado .lvl span { display: inline-block; }
+#s-resultado .score { position: absolute; left: 0; right: 0; top: 768px; text-align: center; font: 400 300px "Tondu"; line-height: .9; font-variant-numeric: tabular-nums; }
+#s-resultado .pts { position: absolute; left: 0; right: 0; top: 1064px; text-align: center; font: 400 34px "Tondu"; letter-spacing: .3em; }
+#s-resultado .ladder { position: absolute; left: 80px; right: 80px; top: 1200px; display: flex; gap: 8px; } /* 16 px extra por lado para que MEGAGRITO y LEGENDARIO respiren */
+#s-resultado .ladder div { flex: 1; min-width: 0; text-align: center; }
+#s-resultado .ladder i { display: block; height: 28px; border-radius: 999px; background: var(--acento); border: 3px solid rgba(255,255,255,.55); margin-bottom: 16px; transition: background .2s, transform .2s; }
+#s-resultado .ladder i.f { background: #fff; border-color: #fff; }
+#s-resultado .ladder i.pop { transform: scaleY(1.5); }
+#s-resultado .ladder span { display: block; font: 400 28px "Tondu"; line-height: 1.05; text-transform: uppercase; letter-spacing: 0; opacity: .6; margin-top: 8px; }
+#s-resultado .ladder span.on { opacity: 1; }
+#s-resultado .ladder small { display: block; font: 400 28px "Neo Sans"; opacity: .8; }
+#s-resultado .cta { top: 1600px; }
+.ring { position: absolute; left: 50%; top: 904px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; border: 6px solid #fff; opacity: 0; pointer-events: none; }
+.ring.go { animation: ring 1s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes ring { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(5); } }
+.punch { animation: punch .55s cubic-bezier(.2,1.6,.4,1); }
+@keyframes punch { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.flip { animation: flip .32s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes flip { 0% { transform: translateY(40px) scale(.85); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* ---------- Pantalla 6: Nombre ---------- */
+#s-nombre .eyebrow { position: absolute; left: 0; right: 0; top: 232px; text-align: center; }
+#s-nombre h2 { position: absolute; left: 0; right: 0; top: 296px; text-align: center; font-size: 104px; margin: 0; white-space: nowrap; }
+#s-nombre h2 .l2 { margin-top: 12px; }
+#s-nombre .input { position: absolute; left: 96px; right: 96px; top: 552px; height: 144px; border-radius: 32px; background: var(--superficie); color: var(--superficie-texto); display: flex; align-items: center; justify-content: center; font: 400 64px "Tondu"; padding-top: 8px; box-shadow: 0 12px 32px rgba(0, 92, 98, .16); }
+body[data-superficie="verde"] #s-nombre .input { box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 12px 32px rgba(0, 92, 98, .25); }
+#s-nombre .input .ph { opacity: .45; }
+body[data-superficie="verde"] #s-nombre .input .ph { opacity: .7; }
+#s-nombre .count { position: absolute; left: 96px; right: 96px; top: 712px; text-align: right; font: 400 28px "Neo Sans"; opacity: .9; }
+#s-nombre .kb { position: absolute; left: 96px; right: 96px; top: 792px; display: flex; flex-direction: column; gap: 16px; }
+#s-nombre .row { display: flex; gap: 12px; justify-content: center; }
+#s-nombre .k { width: 78px; height: 104px; border-radius: 20px; background: #fff; color: var(--teal); display: flex; align-items: center; justify-content: center; font: 400 44px "Tondu"; padding-top: 6px; box-shadow: 0 6px 0 var(--sombra); }
+/* teclas secundarias en verde claro */
+#s-nombre .k.wide, #s-nombre .k.del { background: var(--acento); color: #fff; box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 6px 0 var(--sombra); font-size: 34px; letter-spacing: .12em; }
+#s-nombre .k.wide { width: 528px; }
+#s-nombre .k.del { width: 348px; }
+#s-nombre .cta { top: 1600px; }
+
+/* ---------- Pantalla 7: Ranking ---------- */
+#s-ranking .eyebrow { position: absolute; left: 0; right: 0; top: 232px; text-align: center; }
+#s-ranking h2 { position: absolute; left: 0; right: 0; top: 296px; text-align: center; font-size: 104px; margin: 0; }
+#s-ranking .tabs { position: absolute; left: 96px; right: 96px; top: 472px; display: flex; gap: 12px; justify-content: center; }
+#s-ranking .tabs b { font: 400 30px "Tondu"; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; padding: 16px 28px 11px; border-radius: 999px; background: var(--acento); border: 3px solid rgba(255,255,255,.55); }
+#s-ranking .tabs b.on { background: #fff; border-color: #fff; color: var(--teal); }
+#s-ranking .list { position: absolute; left: 96px; right: 96px; top: 584px; display: flex; flex-direction: column; gap: 12px; }
+#s-ranking .r { display: flex; align-items: center; gap: 24px; height: 104px; padding: 0 40px; border-radius: 24px; background: var(--superficie); color: var(--superficie-texto); }
+body[data-superficie="verde"] #s-ranking .r { box-shadow: inset 0 0 0 2px rgba(255,255,255,.45); }
+#s-ranking .r.me { background: var(--acento); color: #fff; box-shadow: inset 0 0 0 4px #fff, 0 12px 32px rgba(0, 92, 98, .25); }
+body[data-superficie="verde"] #s-ranking .r.me { background: #fff; color: var(--teal); box-shadow: 0 12px 32px rgba(0, 92, 98, .25); }
+body[data-superficie="verde"] #s-ranking .r.me .you { background: var(--acento); color: #fff; }
+#s-ranking .r .pos { font: 400 40px "Tondu"; width: 64px; padding-top: 4px; }
+#s-ranking .r .nm { font: 400 44px "Tondu"; text-transform: uppercase; line-height: 1; }
+#s-ranking .r .lv { font: 400 28px "Neo Sans"; opacity: .85; margin-top: 6px; }
+#s-ranking .r .sc { margin-left: auto; font: 400 60px "Tondu"; font-variant-numeric: tabular-nums; }
+#s-ranking .r .you { font: 400 28px "Tondu"; letter-spacing: .1em; background: #fff; color: var(--teal); border-radius: 999px; padding: 6px 16px 2px; margin-left: 16px; vertical-align: middle; }
+#s-ranking .cta { top: 1600px; }
+
+
+/* ---------- Pantalla extra: Contacto (sin mockup propio) ----------
+   Mismo lenguaje que «Nombre»: eyebrow 232, título 104 en dos líneas con
+   palabra en bloque, campos en superficie, teclas blancas y secundarias en
+   verde claro, botones a la altura estándar (1600). */
+#s-contacto .eyebrow { position: absolute; left: 0; right: 0; top: 232px; text-align: center; }
+#s-contacto h2 { position: absolute; left: 0; right: 0; top: 296px; text-align: center; font-size: 104px; margin: 0; white-space: nowrap; }
+#s-contacto h2 .l2 { margin-top: 12px; }
+#s-contacto .sub { position: absolute; left: 96px; right: 96px; top: 560px; margin: 0; text-align: center; font-size: 38px; line-height: 1.2; }
+#s-contacto .campo { position: absolute; left: 96px; right: 96px; height: 104px; border-radius: 32px; background: var(--superficie); color: var(--superficie-texto); display: flex; align-items: center; gap: 28px; padding: 6px 40px 0; box-shadow: 0 12px 32px rgba(0, 92, 98, .16); cursor: pointer; }
+body[data-superficie="verde"] #s-contacto .campo { box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 12px 32px rgba(0, 92, 98, .25); }
+#s-contacto .campo.on { box-shadow: inset 0 0 0 6px var(--acento), 0 12px 32px rgba(0, 92, 98, .16); }
+#s-contacto .campo.bad { box-shadow: inset 0 0 0 6px var(--acento), 0 0 0 6px #fff; }
+#s-contacto .campo .lab { font: 400 28px "Tondu"; letter-spacing: .16em; width: 180px; flex: none; opacity: .8; }
+#s-contacto .campo .val { font: 400 52px "Tondu"; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#s-contacto .campo .val.mail { font: 400 44px "Neo Sans"; text-transform: none; }
+#s-contacto .campo .ph { opacity: .45; font: 400 44px "Tondu"; }
+#s-contacto .kb { position: absolute; left: 96px; right: 96px; top: 888px; display: flex; flex-direction: column; gap: 12px; }
+#s-contacto .kb.num .k { height: 88px; }
+#s-contacto .row { display: flex; gap: 12px; justify-content: center; }
+#s-contacto .k { width: 78px; height: 76px; border-radius: 20px; background: #fff; color: var(--teal); display: flex; align-items: center; justify-content: center; font: 400 40px "Tondu"; text-transform: none; padding-top: 6px; box-shadow: 0 6px 0 var(--sombra); cursor: pointer; }
+#s-contacto .k.num { width: 240px; font-size: 48px; }
+#s-contacto .k.short { width: auto; flex: 1; font: 400 30px "Neo Sans"; padding: 0 12px; }
+#s-contacto .k.del { width: 240px; background: var(--acento); color: #fff; box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 6px 0 var(--sombra); font-size: 34px; letter-spacing: .12em; }
+#s-contacto .auth { position: absolute; left: 96px; right: 96px; top: 1376px; display: flex; gap: 24px; align-items: flex-start; }
+#s-contacto .auth.bad .check { box-shadow: 0 0 0 6px var(--acento); }
+#s-contacto .check { width: 64px; height: 64px; flex: none; border-radius: 16px; border: 4px solid #fff; background: transparent; color: var(--teal); font: 400 44px "Tondu"; padding-top: 6px; cursor: pointer; }
+#s-contacto .check.on { background: #fff; }
+#s-contacto .legal { margin: 0; font: 400 26px/1.3 "Myriad Pro"; cursor: pointer; }
+#s-contacto .ver { margin-top: 10px; background: transparent; border: 3px solid #fff; color: #fff; border-radius: 999px; font: 400 26px "Tondu"; letter-spacing: .1em; padding: 12px 26px 8px; cursor: pointer; }
+#s-contacto .err { position: absolute; left: 96px; right: 96px; top: 1316px; margin: 0; text-align: center; font-size: 30px; }
+#s-contacto .err::before { content: ""; }
+#s-contacto .cta[disabled] { opacity: .55; }

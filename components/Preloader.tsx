@@ -1,9 +1,9 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- export estático */
+
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { NoraverLogo } from "@/components/NoraverLogo";
-import { SegmentedBar } from "@/components/SegmentedBar";
 
 interface PreloaderProps {
   /** Llamado cuando el contador llega a 100 (antes del exit). */
@@ -49,30 +49,33 @@ export function Preloader({ onComplete, durationMs = 1700 }: PreloaderProps) {
     return () => cancelAnimationFrame(raf);
   }, [durationMs, onComplete, reduce]);
 
+  // Mismo sistema del lienzo 1080×1920 de los mockups: logo Noraver de 600 px
+  // centrado (sin el tQ al lado: el tQ ya está arriba a la izquierda), texto
+  // Tondu 34 con tracking .2em, cifra Tondu y barra en verde claro.
   return (
     <motion.div
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[var(--color-teal)] bg-[url(/brand/fondo-oscuro.webp)] bg-cover bg-center px-10"
-      exit={{ y: "-100%" }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      className="absolute inset-0 z-[60]"
+      style={{ background: "transparent" }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="flex w-full max-w-sm flex-col items-center gap-10">
-        <NoraverLogo size="md" withSeal />
-
-        <div className="flex w-full items-end justify-between">
-          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-white">
-            Calibrando experiencia
-          </span>
-          <span className="font-score text-6xl leading-none text-white">
-            {count}
-            <span className="text-2xl text-white/90">%</span>
-          </span>
-        </div>
-
-        <SegmentedBar
-          progress={count / 100}
-          segments={28}
-          color="#FFFFFF"
-        />
+      <img
+        src="/brand/noraver-garganta-blanco.svg"
+        alt="Noraver Garganta"
+        draggable={false}
+        style={{ position: "absolute", left: "50%", top: 640, width: 600, transform: "translateX(-50%)" }}
+      />
+      <div style={{ position: "absolute", left: 160, right: 160, top: 1048, display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+        <span className="tondu" style={{ fontSize: 32, letterSpacing: ".2em", lineHeight: 1, whiteSpace: "nowrap" }}>
+          Calibrando experiencia
+        </span>
+        <span className="tondu" style={{ fontSize: 96, lineHeight: 0.8, fontVariantNumeric: "tabular-nums" }}>
+          {count}
+          <span style={{ fontSize: 40 }}>%</span>
+        </span>
+      </div>
+      <div style={{ position: "absolute", left: 160, right: 160, top: 1128, height: 28, borderRadius: 999, background: "var(--acento)", border: "3px solid rgba(255,255,255,.55)", overflow: "hidden" }}>
+        <div style={{ height: "100%", width: `${count}%`, background: "#fff", borderRadius: 999 }} />
       </div>
     </motion.div>
   );

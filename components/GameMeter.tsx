@@ -230,7 +230,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
             />
           )}
         </div>
-        <span className="mt-2 block text-center text-xs font-semibold uppercase tracking-[0.15em] text-white/90">
+        <span className="mt-2 block text-center text-xs uppercase tracking-[0.15em] text-white/90">
           Escala
         </span>
       </div>
@@ -267,7 +267,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
         </AnimatePresence>
 
         {/* Indice del nivel */}
-        <span className="mb-3 text-sm font-semibold uppercase tracking-[0.4em] text-white/90">
+        <span className="mb-3 text-sm uppercase tracking-[0.4em] text-white/90">
           Nivel {levelIndex}
         </span>
 
@@ -286,7 +286,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
                 // Nivel oscuro: halo blanco que lo contornea; claro: sombra neutra.
                 textShadow: levelIsDark
                   ? "0 0 3px #FFFFFF, 0 0 28px rgba(255,255,255,0.55)"
-                  : "0 6px 28px rgba(0,0,0,0.28)",
+                  : "0 6px 28px rgba(0,92,98,0.28)",
                 fontSize: "clamp(3.5rem, 16vmin, 12rem)",
               }}
               initial={
@@ -313,7 +313,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
 
         {/* Sostenido del grito (validacion) */}
         <div className="mt-9 w-full max-w-sm">
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.25em]">
+          <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-[0.25em]">
             <span className="text-white/90">
               {validatedId >= reachedId ? "Nivel validado" : "Sostén el grito"}
             </span>
@@ -336,7 +336,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
         {/* Objetivo siguiente */}
         {nextLevel && (
           <motion.p
-            className="mt-5 text-base font-medium text-white md:text-lg"
+            className="mt-5 text-base text-white md:text-lg"
             animate={nearGoal && !reduce ? { opacity: [1, 0.55, 1] } : { opacity: 1 }}
             transition={
               nearGoal && !reduce
@@ -345,7 +345,7 @@ export function GameMeter({ value, difficulty, active, analyser = null }: GameMe
             }
           >
             {nearGoal ? "¡Casi! Siguiente: " : "Siguiente: "}
-            <span className="font-semibold" style={{ color: nextLevelText }}>
+            <span style={{ color: nextLevelText }}>
               {nextLevel.name}
             </span>{" "}
             · faltan{" "}

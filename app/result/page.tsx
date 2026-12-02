@@ -1,26 +1,39 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+/* eslint-disable @next/next/no-img-element -- export estático: SVG servidos tal cual */
+
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  getDifficulty,
-  type DiffLevel,
-  type Difficulty,
-} from "@/lib/difficulties";
+import { getDifficulty, type Difficulty } from "@/lib/difficulties";
 import { loadRun } from "@/lib/storage";
-import { BRAND } from "@/lib/brand";
 import { sfxResult, sfxTap } from "@/lib/sfx";
-import { Confetti } from "@/components/Confetti";
-import { NoraverLogo } from "@/components/NoraverLogo";
-import { ScrambleText, WaveText } from "@/components/TextFx";
-import { DifficultyIcon, LevelIcon, ShieldIcon } from "@/components/icons";
+
+/*
+ * Resultado · COPIA LITERAL del mockup aprobado (docs/mockups/index.html,
+ * sección #s-resultado + playResult): logo Noraver, chip de dificultad,
+ * «TU RESULTADO», nombre del nivel que cambia al cruzar cada umbral, conteo
+ * del puntaje, escalera de niveles y onda final. Con los datos reales de la
+ * partida. Estilos en app/styles/mockup-screens.css.
+ */
+
+const NOMBRE: Record<string, string> = { easy: "Fácil", medium: "Intermedio", hard: "Difícil" };
+const DUR_MS = 2600;
+
+/** Ajusta el tamaño para que el texto quepa en una línea (no deforma la fuente). */
+function fitText(el: HTMLElement, maxW: number, maxSize: number): void {
+  el.style.fontSize = `${maxSize}px`;
+  const w = el.scrollWidth;
+  if (w > maxW) el.style.fontSize = `${Math.floor((maxSize * maxW) / w)}px`;
+}
 
 export default function ResultPage() {
   const router = useRouter();
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
-  const [level, setLevel] = useState<DiffLevel | null>(null);
   const [score, setScore] = useState(0);
+  const rlRef = useRef<HTMLSpanElement | null>(null);
+  const rsRef = useRef<HTMLDivElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const ladderRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const run = loadRun();
@@ -28,120 +41,104 @@ export default function ResultPage() {
       router.replace("/");
       return;
     }
-    const diff = getDifficulty(run.difficulty);
-    setDifficulty(diff);
-    const lvl = diff.levels.find((l) => l.id === run.level) ?? diff.levels[0];
-    setLevel(lvl);
+    setDifficulty(getDifficulty(run.difficulty));
     setScore(run.score);
-    // Sting de revelado (fanfarria si es el nivel maximo).
-    sfxResult(lvl.id === diff.levels[diff.levels.length - 1].id);
   }, [router]);
 
-  if (!difficulty || !level) return <main className="h-dvh w-full" />;
+  // Animación del mockup (playResult) con el puntaje real.
+  useEffect(() => {
+    if (!difficulty) return;
+    const rl = rlRef.current, rs = rsRef.current, ring = ringRef.current, ladder = ladderRef.current;
+    if (!rl || !rs || !ring || !ladder) return;
+    const levels = difficulty.levels;
+    const mult = difficulty.scoreMultiplier;
+    const scale = score / mult;
+    const segs = [...ladder.querySelectorAll("i")];
+    const labels = [...ladder.querySelectorAll("span")];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    rs.classList.remove("punch");
+    ring.classList.remove("go");
+    let raf = 0;
+    let lastLevel = -1;
+    const t0 = performance.now();
+    const ease = (t: number): number => 1 - Math.pow(1 - t, 3.2);
+    const step = (now: number): void => {
+      const t = Math.min(1, (now - t0) / DUR_MS);
+      const v = ease(t) * scale;
+      rs.textContent = String(Math.round(v * mult));
+      let li = 0;
+      levels.forEach((l, i) => {
+        if (v >= l.min) li = i;
+      });
+      if (li !== lastLevel) {
+        lastLevel = li;
+        rl.textContent = levels[li].name.toUpperCase();
+        fitText(rl, 888, 128);
+        rl.classList.remove("flip");
+        void rl.offsetWidth;
+        rl.classList.add("flip");
+        segs.forEach((s, i) => s.classList.toggle("f", i <= li));
+        labels.forEach((s, i) => s.classList.toggle("on", i === li));
+        const seg = segs[li];
+        seg?.classList.add("pop");
+        timers.push(setTimeout(() => seg?.classList.remove("pop"), 200));
+      }
+      if (t < 1) {
+        raf = requestAnimationFrame(step);
+      } else {
+        rs.textContent = String(score);
+        void rs.offsetWidth;
+        rs.classList.add("punch");
+        ring.classList.add("go");
+        sfxResult(li === levels.length - 1);
+      }
+    };
+    rs.textContent = "0";
+    raf = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+    };
+  }, [difficulty, score]);
 
-  const topLevel = difficulty.levels[difficulty.levels.length - 1];
-  const isTop = level.id === topLevel.id;
+  if (!difficulty) return <section className="screen" id="s-resultado" />;
+
+  const mult = difficulty.scoreMultiplier;
 
   return (
-    <main className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden px-8 text-center">
-      {/* Sin halo: el fondo oficial (teal con ondas) viene del body. */}
-      {isTop && <Confetti />}
-
-      <div className="relative z-10 flex flex-col items-center gap-4">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <NoraverLogo size="md" />
-        </motion.div>
-
-        {/* Badge de dificultad (tarjeta clara de marca) */}
-        <motion.div
-          className="card-claro mt-2 flex items-center gap-2 rounded-full px-5 py-2"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-        >
-          <DifficultyIcon
-            difficultyId={difficulty.id}
-            className="h-5 w-5 text-[var(--color-teal)]"
-          />
-          <span className="font-display text-base tracking-[0.12em] text-[var(--color-ink)]">
-            {difficulty.name}
-          </span>
-          <span className="font-score text-sm tracking-[0.1em] text-[var(--color-teal)]">
-            ×{difficulty.scoreMultiplier}
-          </span>
-        </motion.div>
-
-        <motion.span
-          className="text-sm font-semibold uppercase tracking-[0.4em] text-white"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.18 }}
-        >
-          {isTop
-            ? "Nivel máximo alcanzado"
-            : `Resultado · Nivel 0${level.id}`}
-        </motion.span>
-
-        {/* Icono instrumental del nivel */}
-        <motion.div
-          className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/80 bg-white/10 text-white"
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 240, damping: 18, delay: 0.25 }}
-        >
-          <LevelIcon levelId={level.id} className="h-8 w-8" />
-        </motion.div>
-
-        {/* Nombre del nivel (revelado letra por letra) */}
-        <h1 className="font-display text-[clamp(3rem,11vw,8rem)] text-white portrait:text-[clamp(3.5rem,14vmin,11rem)]">
-          <WaveText text={level.name} delay={0.35} />
-        </h1>
-
-        <motion.div
-          className="mt-2 flex items-baseline gap-3"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.7 }}
-        >
-          <span className="text-sm font-semibold uppercase tracking-[0.3em] text-white/90">
-            Puntaje
-          </span>
-          <span className="font-score text-5xl text-white md:text-6xl portrait:text-7xl">
-            <ScrambleText text={String(score)} delay={0.75} />
-          </span>
-        </motion.div>
-
-        {/* Claim de marca */}
-        <motion.div
-          className="mt-3 flex items-center gap-2 text-white/90"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.85 }}
-        >
-          <ShieldIcon className="h-5 w-5 text-white" />
-          <span className="font-legal text-sm tracking-[0.1em]">
-            {BRAND.claim}
-          </span>
-        </motion.div>
-
-        <motion.button
-          type="button"
-          onClick={() => {
-            sfxTap();
-            router.push("/name");
-          }}
-          className="mt-8 cursor-pointer rounded-full bg-white px-12 py-5 font-display text-xl tracking-[0.06em] text-[var(--color-teal)] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-95 md:text-2xl"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 1 }}
-        >
-          Ingresa tu nombre
-        </motion.button>
+    <section className="screen" id="s-resultado">
+      <div className="chip">
+        {NOMBRE[difficulty.id]} · x{String(mult).replace(".", ",")}
       </div>
-    </main>
+      <img className="logo" src="/brand/noraver-garganta-blanco.svg" alt="Noraver Garganta" draggable={false} />
+      <div className="eyebrow">Tu resultado</div>
+      <div className="lvl tondu">
+        <span ref={rlRef}>{difficulty.levels[0].name.toUpperCase()}</span>
+      </div>
+      <div className="score" ref={rsRef}>
+        0
+      </div>
+      <div className="pts">PUNTOS</div>
+      <div className="ladder" ref={ladderRef}>
+        {difficulty.levels.map((l) => (
+          <div key={l.id}>
+            <i />
+            <small>{Math.round(l.min * mult)}+</small>
+            <span>{l.name.replace(/[¡!]/g, "")}</span>
+          </div>
+        ))}
+      </div>
+      <div className="ring" ref={ringRef} />
+      <button
+        type="button"
+        className="cta"
+        onClick={() => {
+          sfxTap();
+          router.push("/name");
+        }}
+      >
+        INGRESA TU NOMBRE
+      </button>
+    </section>
   );
 }

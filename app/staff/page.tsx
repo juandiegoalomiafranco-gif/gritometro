@@ -7,6 +7,10 @@ import { audioEngine } from "@/lib/audio/engine";
 import { DB_CEIL, dbfsToScale } from "@/lib/audio/dsp";
 import type { EngineSnapshot, EngineStatus } from "@/lib/audio/types";
 import { clearTodayLeaderboard } from "@/lib/storage";
+import { CrmApp } from "@/components/crm/CrmApp";
+import { cerrarSesion } from "@/lib/crm/api";
+import { autorizacionPendienteLegal } from "@/lib/crm/autorizacion";
+import { pendientes, vaciarDatosLocales } from "@/lib/crm/outbox";
 
 /* --- Configuración --------------------------------------------------- */
 
@@ -156,10 +160,7 @@ function PinPad({ onUnlock }: { onUnlock: () => void }) {
         ))}
       </div>
 
-      <p
-        className="h-8 text-xl font-semibold text-[var(--color-ink)]"
-        role="alert"
-      >
+      <p className="h-8 font-display text-2xl text-white" role="alert">
         {wrong ? "PIN incorrecto" : ""}
       </p>
 
@@ -195,7 +196,7 @@ function PinKey({
     <button
       type="button"
       onClick={onPress}
-      className={`flex h-24 w-24 items-center justify-center rounded-full border-2 border-white/80 text-white active:bg-white active:text-[var(--color-teal)] ${
+      className={`flex h-24 w-24 items-center justify-center rounded-full border-2 border-white/80 text-white active:bg-white active:text-[#0099A2] ${
         small ? "font-display text-lg" : "font-score text-4xl"
       }`}
     >
@@ -224,6 +225,7 @@ function StaffPanel() {
       clearTimeout(timer);
       timer = setTimeout(() => {
         writeUnlocked(false);
+        void cerrarSesion();
         router.push("/");
       }, PANEL_IDLE_MS);
     };
@@ -240,12 +242,20 @@ function StaffPanel() {
 
   const exit = (): void => {
     writeUnlocked(false);
+    // La sesión del CRM nunca sobrevive fuera del panel en el tótem.
+    void cerrarSesion();
     router.push("/");
   };
 
+  const [tab, setTab] = useState<StaffTab>("totem");
+
   return (
     <main className="h-dvh w-full overflow-y-auto overscroll-contain">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-10">
+      <div
+        className={`mx-auto flex w-full flex-col gap-6 px-6 py-10 ${
+          tab === "crm" ? "max-w-5xl" : "max-w-3xl"
+        }`}
+      >
         <header className="flex items-center justify-between gap-4">
           <h1 className="font-display text-4xl text-white md:text-5xl">
             Panel de staff
@@ -253,20 +263,78 @@ function StaffPanel() {
           <button
             type="button"
             onClick={exit}
-            className="rounded-full border-2 border-white/80 px-8 py-4 font-display text-xl text-white active:bg-white active:text-[var(--color-teal)]"
+            className="rounded-full border-2 border-white/80 px-8 py-4 font-display text-xl text-white active:bg-white active:text-[#0099A2]"
           >
             Salir
           </button>
         </header>
 
-        <MicStatusCard snap={snap} />
-        <LiveMeterCard snap={snap} />
-        <PeakCard />
-        <MicSelectCard snap={snap} />
-        <SensitivityCard value={snap.sensitivityDb} />
-        <ActionsCard />
+        {/* Pestañas: ajustes del tótem o resumen del día (CRM) */}
+        <div
+          role="tablist"
+          aria-label="Secciones del panel"
+          className="grid grid-cols-2 gap-2 rounded-full bg-white/15 p-1.5"
+        >
+          <TabButton
+            active={tab === "totem"}
+            onPress={() => setTab("totem")}
+            label="Tótem"
+          />
+          <TabButton
+            active={tab === "crm"}
+            onPress={() => setTab("crm")}
+            label="Resumen del día (CRM)"
+          />
+        </div>
+
+        {tab === "totem" ? (
+          <>
+            <MicStatusCard snap={snap} />
+            <LiveMeterCard snap={snap} />
+            <PeakCard />
+            <MicSelectCard snap={snap} />
+            <SensitivityCard value={snap.sensitivityDb} />
+            <ActionsCard />
+            <DatosLocalesCard />
+          </>
+        ) : (
+          <>
+            <CrmApp teclado />
+            {/* Texto plano a propósito: /crm no debe abrirse en el tótem. */}
+            <p className="text-center text-lg text-white/90">
+              Para ver los contactos con calma, abre /crm en esta misma
+              dirección desde tu celular o computador.
+            </p>
+          </>
+        )}
       </div>
     </main>
+  );
+}
+
+type StaffTab = "totem" | "crm";
+
+function TabButton({
+  active,
+  onPress,
+  label,
+}: {
+  active: boolean;
+  onPress: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onPress}
+      className={`rounded-full px-4 py-4 font-display text-lg leading-tight transition-colors md:text-xl ${
+        active ? "bg-white text-[#0099A2]" : "text-white active:bg-white/15"
+      }`}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -280,7 +348,7 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="card-claro flex flex-col gap-4 rounded-3xl p-6">
+    <section className="flex flex-col gap-4 rounded-3xl bg-white p-6 text-[#0099A2] shadow-[0_18px_40px_-26px_rgba(0,92,98,0.55)]">
       <h2 className="font-display text-2xl">{title}</h2>
       {children}
     </section>
@@ -290,8 +358,8 @@ function Card({
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 text-xl">
-      <span className="text-[var(--color-ink)]/75">{label}</span>
-      <span className="tabular text-right font-semibold">{value}</span>
+      <span className="text-[#0099A2]/80">{label}</span>
+      <span className="tabular text-right">{value}</span>
     </div>
   );
 }
@@ -306,15 +374,15 @@ function MicStatusCard({ snap }: { snap: EngineSnapshot }) {
 
   return (
     <Card title="Micrófono">
-      <div className="flex items-center gap-3 text-2xl font-semibold">
+      <div className="flex items-center gap-3 font-display text-2xl">
         <span
           aria-hidden
           className={`h-5 w-5 rounded-full ${
             snap.status === "active"
-              ? "bg-[var(--color-teal)]"
+              ? "bg-[#0099A2]"
               : snap.status === "error"
-                ? "bg-[#d7263d]"
-                : "bg-[var(--color-ink)]/40"
+                ? "border-4 border-[#0099A2] bg-white"
+                : "bg-[#0099A2]/30"
           }`}
         />
         {STATUS_LABEL[snap.status]}
@@ -329,7 +397,7 @@ function MicStatusCard({ snap }: { snap: EngineSnapshot }) {
       ) : null}
 
       {snap.errorMessage && (
-        <p className="rounded-2xl bg-[var(--color-ink)] p-4 text-xl text-white">
+        <p className="rounded-2xl bg-[#0099A2] p-4 text-xl text-white">
           {snap.errorMessage}
         </p>
       )}
@@ -337,7 +405,7 @@ function MicStatusCard({ snap }: { snap: EngineSnapshot }) {
       {forced.map((name) => (
         <p
           key={name}
-          className="rounded-2xl border-2 border-[var(--color-ink)] p-4 text-lg"
+          className="rounded-2xl border-2 border-[#0099A2]/50 p-4 text-lg"
         >
           El navegador no dejó apagar {name}: la medición puede variar.
         </p>
@@ -354,24 +422,25 @@ function LiveMeterCard({ snap }: { snap: EngineSnapshot }) {
   return (
     <Card title="Medidor en vivo">
       {/* Barra de nivel con la marca del piso de ruido */}
-      <div className="relative h-14 w-full overflow-hidden rounded-full bg-[var(--color-ink)]/15">
+      <div className="relative h-14 w-full overflow-hidden rounded-full bg-[#DEDDDC]">
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-[var(--color-teal)]"
+          className="absolute inset-y-0 left-0 rounded-full bg-[#0099A2]"
           style={{ width: `${level}%` }}
         />
         <div
           aria-hidden
-          className="absolute inset-y-0 w-1.5 bg-[var(--color-ink)]"
-          style={{ left: `calc(${floor}% - 3px)` }}
+          className="absolute inset-y-0 w-2 bg-[#1FA4A8] shadow-[0_0_0_2px_#FFFFFF]"
+          style={{ left: `calc(${floor}% - 4px)` }}
         />
       </div>
       <div className="flex justify-between text-lg">
         <span>
-          Nivel <b className="tabular font-score text-2xl">{Math.round(level)}</b>
+          Nivel{" "}
+          <span className="tabular font-score text-2xl">{Math.round(level)}</span>
         </span>
         <span>
-          Ruido (marca negra){" "}
-          <b className="tabular font-score text-2xl">{Math.round(floor)}</b>
+          Ruido (marca verde){" "}
+          <span className="tabular font-score text-2xl">{Math.round(floor)}</span>
         </span>
       </div>
 
@@ -386,7 +455,7 @@ function LiveMeterCard({ snap }: { snap: EngineSnapshot }) {
       {snap.clipping && (
         <div
           role="alert"
-          className="flex flex-col items-center gap-1 rounded-2xl bg-[#d7263d] p-5 text-center text-white"
+          className="flex flex-col items-center gap-1 rounded-2xl border-4 border-[#1FA4A8] bg-[#0099A2] p-5 text-center text-white"
         >
           <span className="font-display text-5xl">Satura</span>
           <span className="text-xl">
@@ -423,7 +492,7 @@ function PeakCard() {
     <Card title="Prueba de grito">
       <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col">
-          <span className="text-lg text-[var(--color-ink)]/75">
+          <span className="text-lg text-[#0099A2]/80">
             Pico (se reinicia a los 5 s)
           </span>
           <span className="tabular font-score text-7xl">
@@ -433,14 +502,14 @@ function PeakCard() {
         <button
           type="button"
           onClick={reset}
-          className="rounded-full bg-[var(--color-ink)] px-8 py-4 font-display text-xl text-white active:opacity-80"
+          className="rounded-full bg-[#0099A2] px-8 py-4 font-display text-xl text-white active:opacity-80"
         >
           Reiniciar pico
         </button>
       </div>
-      <div className="relative h-6 w-full overflow-hidden rounded-full bg-[var(--color-ink)]/15">
+      <div className="relative h-6 w-full overflow-hidden rounded-full bg-[#DEDDDC]">
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-[var(--color-ink)]"
+          className="absolute inset-y-0 left-0 rounded-full bg-[#1FA4A8]"
           style={{ width: `${Math.min(100, Math.max(0, peak))}%` }}
         />
       </div>
@@ -502,7 +571,7 @@ function MicSelectCard({ snap }: { snap: EngineSnapshot }) {
       <button
         type="button"
         onClick={() => void refresh()}
-        className="self-start rounded-full border-2 border-[var(--color-ink)] px-8 py-4 font-display text-xl active:bg-[var(--color-ink)] active:text-white"
+        className="self-start rounded-full border-2 border-[#0099A2] px-8 py-4 font-display text-xl active:bg-[#0099A2] active:text-white"
       >
         Refrescar lista
       </button>
@@ -528,8 +597,8 @@ function MicOption({
       disabled={disabled}
       className={`flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-xl disabled:opacity-60 ${
         active
-          ? "bg-[var(--color-teal)] text-white"
-          : "border-2 border-[var(--color-ink)]/40"
+          ? "bg-[#0099A2] text-white"
+          : "border-2 border-[#0099A2]/40"
       }`}
     >
       <span className="break-words">{label}</span>
@@ -558,7 +627,7 @@ function SensitivityCard({ value }: { value: number }) {
         value={value}
         onChange={(e) => set(Number(e.target.value))}
         aria-label="Sensibilidad en dB"
-        className="h-12 w-full accent-[var(--color-teal)]"
+        className="h-12 w-full accent-[#0099A2]"
       />
       <div className="flex justify-between text-lg">
         <span>−20 dB</span>
@@ -571,7 +640,7 @@ function SensitivityCard({ value }: { value: number }) {
         aparece, baja la ganancia del micrófono, no la sensibilidad.
       </p>
       {value < 0 && (
-        <p className="rounded-2xl border-2 border-[var(--color-ink)] p-4 text-lg">
+        <p className="rounded-2xl border-2 border-[#0099A2]/50 p-4 text-lg">
           Con {fmtSens(value)} el medidor llega como máximo a {maxReachable} de
           100: los niveles más altos pueden quedar inalcanzables.
         </p>
@@ -594,7 +663,7 @@ function StepButton({
       type="button"
       onClick={onPress}
       aria-label={aria}
-      className="flex h-20 w-20 items-center justify-center rounded-full bg-[var(--color-ink)] font-score text-5xl text-white active:opacity-80"
+      className="flex h-20 w-20 items-center justify-center rounded-full bg-[#0099A2] font-score text-5xl text-white active:opacity-80"
     >
       {label}
     </button>
@@ -649,14 +718,14 @@ function ActionsCard() {
       <button
         type="button"
         onClick={recalibrate}
-        className={`${btn} bg-[var(--color-teal)] text-white`}
+        className={`${btn} bg-[#0099A2] text-white`}
       >
         Recalibrar ambiente
       </button>
       <button
         type="button"
         onClick={restartMic}
-        className={`${btn} bg-[var(--color-teal)] text-white`}
+        className={`${btn} bg-[#0099A2] text-white`}
       >
         Reiniciar micrófono
       </button>
@@ -665,11 +734,87 @@ function ActionsCard() {
         onClick={clearRanking}
         className={`${btn} ${
           confirming
-            ? "bg-[#d7263d] text-white"
-            : "border-2 border-[var(--color-ink)] text-[var(--color-ink)]"
+            ? "bg-[#1FA4A8] text-white ring-4 ring-[#0099A2] ring-offset-2"
+            : "border-2 border-[#0099A2] text-[#0099A2]"
         }`}
       >
         {confirming ? "Toca otra vez para confirmar" : "Borrar ranking de hoy"}
+      </button>
+      {notice && (
+        <p className="text-lg" role="status">
+          {notice}
+        </p>
+      )}
+    </Card>
+  );
+}
+
+/* --- Cierre del evento: datos locales del CRM ------------------------ */
+
+function DatosLocalesCard() {
+  const [cola, setCola] = useState(0);
+  const [confirming, setConfirming] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const leer = (): void => setCola(pendientes());
+    leer();
+    const t = setInterval(leer, 5000);
+    return () => {
+      clearInterval(t);
+      if (confirmTimer.current) clearTimeout(confirmTimer.current);
+    };
+  }, []);
+
+  const vaciar = (): void => {
+    if (!confirming) {
+      setConfirming(true);
+      setNotice(null);
+      if (confirmTimer.current) clearTimeout(confirmTimer.current);
+      confirmTimer.current = setTimeout(() => setConfirming(false), CONFIRM_MS);
+      return;
+    }
+    if (confirmTimer.current) clearTimeout(confirmTimer.current);
+    setConfirming(false);
+    const r = vaciarDatosLocales();
+    setCola(r.pendientes);
+    setNotice(
+      r.ok
+        ? "Listo: no quedan datos del CRM guardados en este tótem."
+        : `No se vació: hay ${r.pendientes} ${r.pendientes === 1 ? "partida" : "partidas"} sin enviar.`,
+    );
+  };
+
+  const pendienteLegal = autorizacionPendienteLegal();
+
+  return (
+    <Card title="Datos del CRM en este tótem">
+      {pendienteLegal && (
+        <p className="rounded-2xl bg-[#1FA4A8] px-5 py-3 text-lg text-white">
+          El texto de autorización de datos sigue en BORRADOR: falta la
+          aprobación del área legal antes del evento.
+        </p>
+      )}
+      <p className="text-lg">
+        Partidas sin enviar:{" "}
+        <span className="font-score text-2xl">{cola}</span>
+      </p>
+      <p className="text-base">
+        Al cerrar el evento, vacía los datos locales (cola, diagnósticos y
+        sesión). Solo se puede cuando todo está sincronizado.
+      </p>
+      <button
+        type="button"
+        onClick={vaciar}
+        disabled={cola > 0}
+        className={`w-full rounded-full px-8 py-5 font-display text-xl active:opacity-80 disabled:opacity-40 ${
+          confirming
+            ? "bg-[#1FA4A8] text-white ring-4 ring-[#0099A2] ring-offset-2"
+            : "border-2 border-[#0099A2] text-[#0099A2]"
+        }`}
+      >
+        {confirming ? "Toca otra vez para confirmar" : "Vaciar datos locales del tótem"}
       </button>
       {notice && (
         <p className="text-lg" role="status">
