@@ -6,7 +6,7 @@ import {
   AUTORIZACION_CORTA,
   AUTORIZACION_VERSION,
 } from "@/lib/crm/autorizacion";
-import { registrarPartida } from "@/lib/crm/api";
+import { registrarEnSegundoPlano, registrarPartida } from "@/lib/crm/api";
 import { encolarPartida } from "@/lib/crm/outbox";
 import type { ContactoPayload, PartidaPayload } from "@/lib/crm/types";
 import {
@@ -25,8 +25,6 @@ import {
   limpiarCorreo,
 } from "@/components/contact/validacion";
 
-/** Lo máximo que se espera al CRM antes de seguir (si tarda, queda en cola). */
-const ESPERA_MAX_MS = 1500;
 /**
  * Un desmontaje antes de este tiempo es el doble montaje de StrictMode (dev):
  * no se registra la partida (ya está en la cola, retenida, desde /name).
@@ -38,8 +36,8 @@ type Campo = Extract<KeyboardVariant, "celular" | "correo">;
 /**
  * Pantalla opcional «¿Quieres participar por premios?».
  * El jugador puede dejar celular y/o correo (con autorización obligatoria)
- * u omitir. En ambos casos la partida se registra en el CRM (Supabase) sin
- * bloquear la pantalla más de ~1,5 s; si no hay conexión queda en la cola
+ * u omitir. En ambos casos la partida se registra en el CRM (Supabase) en
+ * segundo plano (la pantalla no espera); si no hay conexión queda en la cola
  * de envío. La partida ya está en la cola desde /name (retenida mientras se
  * decide), así que no se pierde aunque el navegador se cierre aquí.
  * El contacto vive solo en el estado de esta pantalla: nunca se escribe en
@@ -103,7 +101,7 @@ export default function ContactPage() {
     else setCorreo((v) => v.slice(0, -1));
   };
 
-  const enviar = async (contacto?: ContactoPayload): Promise<void> => {
+  const enviar = (contacto?: ContactoPayload): void => {
     const p = partidaRef.current;
     if (!p || enviadoRef.current) return;
     enviadoRef.current = true;
@@ -113,17 +111,11 @@ export default function ContactPage() {
     // que responda el servidor, el contacto no se pierde (reemplaza por id a
     // la versión sin contacto que dejó /name).
     if (contacto) encolarPartida(payload);
-    try {
-      const resultado = await Promise.race([
-        registrarPartida(payload),
-        new Promise<null>((resolve) =>
-          setTimeout(() => resolve(null), ESPERA_MAX_MS),
-        ),
-      ]);
-      if (resultado?.posicion) setPosicion(p.id, resultado.posicion);
-    } catch {
-      // registrarPartida encola por su cuenta; aquí solo se sigue.
-    }
+    // El envío sigue en segundo plano: ya está a salvo en la cola, así que
+    // no se hace esperar al jugador (antes «GUARDANDO…» duraba hasta 1,5 s).
+    void registrarEnSegundoPlano(payload).then((r) => {
+      if (r.posicion) setPosicion(p.id, r.posicion);
+    });
     // Borra el contacto de la memoria de la pantalla antes de salir.
     setCelular("");
     setCorreo("");
@@ -158,7 +150,7 @@ export default function ContactPage() {
       return;
     }
     sfxSave();
-    void enviar({
+    enviar({
       ...(celular ? { celular } : {}),
       ...(correo ? { correo } : {}),
       acepta_datos: true,
@@ -170,7 +162,7 @@ export default function ContactPage() {
   const omitir = (): void => {
     if (enviando) return;
     sfxTap();
-    void enviar();
+    enviar();
   };
 
   const cerrarPanel = useCallback(() => setPanelAbierto(false), []);

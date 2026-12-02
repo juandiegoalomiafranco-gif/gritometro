@@ -34,6 +34,7 @@ import {
   liberarPartida,
   marcarEnviada,
   registrarRechazadas,
+  retenerPartida,
   sincronizarCola,
 } from "./outbox";
 import type {
@@ -134,13 +135,30 @@ export async function registrarPartida(
   p: PartidaPayload,
 ): Promise<{ posicion: number | null; enCola: boolean }> {
   const partida = normalizarPartida(p);
-  // Desde aquí la partida ya puede salir en segundo plano.
-  liberarPartida(partida.id);
   if (!crmDisponible()) {
+    // Desde aquí la partida ya puede salir en segundo plano.
+    liberarPartida(partida.id);
     // Se guarda igual (sin contacto): si luego se configura el CRM, se envía.
     encolarPartida(partida);
     return { posicion: null, enCola: true };
   }
+  // Mientras este envío está en vuelo, el sincronizador de la cola no manda
+  // la misma partida otra vez (salía duplicada si el intervalo de 30 s caía
+  // justo aquí). Al terminar se libera: si falló, la cola la reintenta.
+  retenerPartida(partida.id, RETENCION_ENVIO_MS);
+  try {
+    return await enviarConReintento(partida);
+  } finally {
+    liberarPartida(partida.id);
+  }
+}
+
+/** Dos envíos seguidos como máximo (con y sin contacto) más margen. */
+const RETENCION_ENVIO_MS = TIMEOUT_REGISTRO_MS * 2 + 2000;
+
+async function enviarConReintento(
+  partida: PartidaPayload,
+): Promise<{ posicion: number | null; enCola: boolean }> {
   const exito = (posicion: number | null) => {
     marcarEnviada(partida);
     // Hay red: aprovecha para vaciar lo que estuviera pendiente.
@@ -177,6 +195,36 @@ export async function registrarPartida(
     encolarPartida(partida);
     return { posicion: null, enCola: true };
   }
+}
+
+type ResultadoRegistro = Awaited<ReturnType<typeof registrarPartida>>;
+
+/** Registros lanzados sin esperar (por id de partida). */
+const registrosEnCurso = new Map<string, Promise<ResultadoRegistro>>();
+
+/**
+ * Registra la partida sin bloquear la pantalla: /contact navega de inmediato
+ * y el ranking espera este mismo envío (registroEnCurso) antes de pedir el
+ * top a la nube, para que la partida recién jugada ya aparezca.
+ * La promesa nunca lanza (registrarPartida encola si falla).
+ */
+export function registrarEnSegundoPlano(p: PartidaPayload): Promise<ResultadoRegistro> {
+  const envio = registrarPartida(p).catch(
+    (): ResultadoRegistro => ({ posicion: null, enCola: true }),
+  );
+  registrosEnCurso.set(p.id, envio);
+  // Se olvida al rato: solo importa mientras el jugador ve el ranking.
+  void envio.then(() => {
+    setTimeout(() => {
+      if (registrosEnCurso.get(p.id) === envio) registrosEnCurso.delete(p.id);
+    }, 60_000);
+  });
+  return envio;
+}
+
+/** El envío en segundo plano de esa partida, si hay uno reciente. */
+export function registroEnCurso(id: string | null): Promise<ResultadoRegistro> | null {
+  return id ? registrosEnCurso.get(id) ?? null : null;
 }
 
 /**

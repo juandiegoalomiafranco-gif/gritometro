@@ -32,6 +32,10 @@ const myriad = localFont({
   variable: "--font-legal",
 });
 
+const SUPABASE_ORIGEN = /^https:\/\/[^\s/]+/.exec(
+  (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim(),
+)?.[0];
+
 export const metadata: Metadata = {
   title: "Noraver Garganta",
   description: "Juego de voz de Noraver Garganta para tótem.",
@@ -64,6 +68,9 @@ export default function RootLayout({
         data-superficie={SUPERFICIE}
         style={superficieVars() as React.CSSProperties}
       >
+        {/* Abre la conexión con Supabase por adelantado (DNS + TLS): el
+            primer envío de partida no paga ese costo. React la sube al head. */}
+        {SUPABASE_ORIGEN && <link rel="preconnect" href={SUPABASE_ORIGEN} crossOrigin="anonymous" />}
         {/* Envía al CRM (Supabase) las partidas que quedaron sin conexión. */}
         <SincronizadorCrm />
         <StageShell>{children}</StageShell>

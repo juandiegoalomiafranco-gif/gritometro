@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Stage } from "@/components/stage/Stage";
+import { PrecargaRutas } from "@/components/stage/PrecargaRutas";
 
 /** Rutas de gestión que NO van en el lienzo del tótem. */
 const RUTAS_SIN_STAGE = ["/crm", "/staff"];
@@ -20,5 +21,10 @@ export function rutaSinStage(pathname: string): boolean {
 export function StageShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
   if (rutaSinStage(pathname)) return <>{children}</>;
-  return <Stage>{children}</Stage>;
+  return (
+    <>
+      <PrecargaRutas />
+      <Stage>{children}</Stage>
+    </>
+  );
 }
